@@ -1,0 +1,115 @@
+{% extends 'base.html' %}
+{% block title %}Projects | {{ profile.full_name if profile else 'Janarthanan' }} Developer Portfolio{% endblock %}
+
+{% block content %}
+<section class="section-wrapper" style="padding-top: 10rem;">
+    <div class="section-header">
+        <div class="section-tag">
+            <i data-lucide="layers" style="width: 14px; height: 14px;"></i>
+            <span>Engineering Showcase</span>
+        </div>
+        <h1 class="section-title">
+            Featured <span class="gradient-text">Software Projects</span>
+        </h1>
+        <p class="section-subtitle">
+            Deep-tech implementations including CNN fracture detection, predictive healthcare analytics, and distributed cloud microservices.
+        </p>
+    </div>
+
+    <!-- Category Filters -->
+    <div class="projects-filter-bar">
+        <button class="filter-btn active" data-filter="all">All Projects</button>
+        <button class="filter-btn" data-filter="ai">AI & Machine Learning</button>
+        <button class="filter-btn" data-filter="cloud">Full Stack & Cloud</button>
+    </div>
+
+    <div class="projects-grid">
+        {% if projects and projects|length > 0 %}
+            {% for project in projects %}
+            <div class="project-card" data-category="{{ 'ai' if 'AI' in project.title or 'Prediction' in project.title or 'Fracture' in project.title else 'cloud' }}">
+                <div class="project-preview">
+                    {% if project.image_url and project.image_url.startswith('http') %}
+                        <img src="{{ project.image_url }}" alt="{{ project.title }}">
+                    {% else %}
+                        <div class="project-preview-mockup">
+                            <i data-lucide="{{ 'scan-line' if loop.index == 1 else 'activity' if loop.index == 2 else 'cloud-lightning' }}" style="width: 48px; height: 48px;" class="mockup-icon"></i>
+                            <span class="mockup-code-badge">{{ project.technologies.split(',')[0] if project.technologies else "Python" }}</span>
+                        </div>
+                    {% endif %}
+                    <span class="project-tag-badge">{{ "Flagship AI" if loop.index == 1 else "Predictive ML" if loop.index == 2 else "Cloud & Microservices" }}</span>
+                </div>
+
+                <div class="project-body">
+                    <h3 class="project-title">{{ project.title }}</h3>
+                    <div class="project-subtitle">{{ project.subtitle or "Engineering Prototype" }}</div>
+                    <p class="project-desc">{{ project.description }}</p>
+
+                    <div class="project-tech-stack">
+                        {% for tech in project.get_tech_list() %}
+                            <span class="tech-pill">{{ tech }}</span>
+                        {% endfor %}
+                    </div>
+
+                    <div class="project-actions">
+                        <button class="btn-glow-primary btn-sm btn-view-details" 
+                                data-title="{{ project.title }}"
+                                data-category="{{ project.subtitle or 'Engineering Project' }}"
+                                data-desc="{{ project.description }}"
+                                data-detailed="{{ project.detailed_content or project.description }}"
+                                data-tech="{{ project.technologies }}"
+                                data-github="{{ project.github_url or '#' }}"
+                                data-live="{{ project.live_demo_url or '#' }}">
+                            <i data-lucide="eye" style="width: 14px; height: 14px;"></i>
+                            <span>View Details</span>
+                        </button>
+
+                        {% if project.github_url %}
+                        <a href="{{ project.github_url }}" target="_blank" rel="noopener noreferrer" class="btn-glass btn-sm" title="View source code on GitHub" aria-label="View source code on GitHub">
+                            <i data-lucide="code-2" aria-hidden="true" style="width: 14px; height: 14px;"></i>
+                        </a>
+                        {% endif %}
+
+                        {% if project.live_demo_url %}
+                        <a href="{{ project.live_demo_url }}" target="_blank" rel="noopener noreferrer" class="btn-glass btn-sm" title="Live Demo">
+                            <i data-lucide="external-link" style="width: 14px; height: 14px;"></i>
+                        </a>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        {% endif %}
+    </div>
+</section>
+
+<!-- Include Modal -->
+<div class="modal fade" id="projectDetailsModal" tabindex="-1" aria-labelledby="modalProjectTitle" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-lg">
+        <div class="modal-content custom-modal-content">
+            <div class="modal-header">
+                <div>
+                    <h3 class="modal-title" id="modalProjectTitle" style="font-size: 1.5rem; font-weight: 700;">Project Title</h3>
+                    <div id="modalProjectCategory" style="font-size: 0.85rem; color: var(--neon-blue); font-weight: 500;">Category</div>
+                </div>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <p id="modalProjectDescription" style="font-size: 1.05rem; line-height: 1.7; color: var(--text-primary); margin-bottom: 1.5rem;"></p>
+                <h5 style="font-size: 1rem; color: var(--neon-purple); margin-bottom: 0.8rem; font-weight: 600;">Technical Implementation</h5>
+                <p id="modalProjectDetailed" style="font-size: 0.95rem; line-height: 1.7; color: var(--text-secondary); margin-bottom: 1.8rem;"></p>
+                <div id="modalProjectTech" class="project-tech-stack"></div>
+            </div>
+            <div class="modal-footer">
+                <a id="modalProjectGithub" href="#" target="_blank" rel="noopener noreferrer" class="btn-glass btn-sm" title="View source code" aria-label="View source code">
+                    <i data-lucide="code-2" aria-hidden="true" style="width: 16px; height: 16px;"></i>
+                    <span>Source Code</span>
+                </a>
+                <a id="modalProjectLive" href="#" target="_blank" rel="noopener noreferrer" class="btn-glow-primary btn-sm">
+                    <i data-lucide="external-link" style="width: 16px; height: 16px;"></i>
+                    <span>Live Demo</span>
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,144 @@
+{% extends 'base.html' %}
+{% from '_icons.html' import github_icon, linkedin_icon %}
+
+{% block title %}Contact | {{ profile.full_name if profile else 'Janarthanan' }} Full Stack Developer{% endblock %}
+
+{% block content %}
+<section class="section-wrapper" style="padding-top: 10rem;">
+    <div class="section-header">
+        <div class="section-tag">
+            <i data-lucide="send" style="width: 14px; height: 14px;"></i>
+            <span>Get In Touch</span>
+        </div>
+        <h1 class="section-title">
+            Connect With <span class="gradient-text">{{ profile.full_name if profile else 'Janarthanan' }}</span>
+        </h1>
+        <p class="section-subtitle">
+            Open for internships, full-time engineering roles, open source collaboration, and freelance opportunities.
+        </p>
+    </div>
+
+    <div class="contact-grid">
+        <div class="contact-info-wrap">
+            <p class="contact-lead">
+                Feel free to send a message using the form or connect through direct channels and professional networks.
+            </p>
+
+            <!-- Clickable GitHub & LinkedIn profiles -->
+            <div style="display: flex; gap: 16px; flex-wrap: wrap; margin-bottom: 2rem;">
+                <a href="{{ profile.github_url if profile and profile.github_url else 'https://github.com/janarthanan-dev' }}" 
+                   target="_blank" 
+                   rel="noopener noreferrer" 
+                   class="brand-social-btn github" 
+                   title="Visit GitHub Profile"
+                   aria-label="Visit GitHub Profile">
+                    {{ github_icon(20) }}
+                    <span class="link-text">GitHub Profile</span>
+                </a>
+
+                <a href="{{ profile.linkedin_url if profile and profile.linkedin_url else 'https://linkedin.com/in/raja-janarthanan' }}" 
+                   target="_blank" 
+                   rel="noopener noreferrer" 
+                   class="brand-social-btn linkedin" 
+                   title="Connect on LinkedIn"
+                   aria-label="Connect on LinkedIn">
+                    {{ linkedin_icon(20) }}
+                    <span class="link-text">LinkedIn Profile</span>
+                </a>
+            </div>
+
+            <div class="contact-details-list">
+                <div class="contact-detail-item">
+                    <div class="contact-icon-box">
+                        <i data-lucide="mail"></i>
+                    </div>
+                    <div>
+                        <div class="contact-label">Direct Email</div>
+                        <a href="mailto:{{ profile.email if profile else 'janarthanan.dev@gmail.com' }}" class="contact-val">
+                            {{ profile.email if profile else 'janarthanan.dev@gmail.com' }}
+                        </a>
+                    </div>
+                </div>
+
+                <div class="contact-detail-item">
+                    <div class="contact-icon-box">
+                        <i data-lucide="map-pin"></i>
+                    </div>
+                    <div>
+                        <div class="contact-label">Location</div>
+                        <div class="contact-val">{{ profile.location if profile else 'Tamil Nadu, India' }}</div>
+                    </div>
+                </div>
+
+                <div class="contact-detail-item">
+                    <div class="contact-icon-box">
+                        <i data-lucide="phone"></i>
+                    </div>
+                    <div>
+                        <div class="contact-label">Phone</div>
+                        <a href="tel:{{ profile.phone if profile else '+919876543210' }}" class="contact-val">
+                            {{ profile.phone if profile else '+91 98765 43210' }}
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            <div class="contact-socials-group">
+                <a href="{{ profile.github_url if profile and profile.github_url else 'https://github.com/janarthanan-dev' }}" target="_blank" rel="noopener noreferrer" class="social-circle-btn" title="GitHub Profile" aria-label="GitHub Profile">
+                    {{ github_icon(20) }}
+                </a>
+                <a href="{{ profile.linkedin_url if profile and profile.linkedin_url else 'https://linkedin.com/in/raja-janarthanan' }}" target="_blank" rel="noopener noreferrer" class="social-circle-btn" title="LinkedIn Profile" aria-label="LinkedIn Profile">
+                    {{ linkedin_icon(20) }}
+                </a>
+                <a href="mailto:{{ profile.email if profile else 'janarthanan.dev@gmail.com' }}" class="social-circle-btn" title="Email" aria-label="Email">
+                    <i data-lucide="mail"></i>
+                </a>
+                <a href="{{ profile.leetcode_url if profile and profile.leetcode_url else 'https://leetcode.com/janarthanan_cse' }}" target="_blank" rel="noopener noreferrer" class="social-circle-btn" title="LeetCode Coding Profile" aria-label="LeetCode Coding Profile">
+                    <i data-lucide="code-2" aria-hidden="true"></i>
+                </a>
+            </div>
+        </div>
+
+        <div class="contact-form-card">
+            <div id="contact-alert-success" class="form-feedback-alert success">
+                <i data-lucide="check-circle"></i>
+                <span>Thank you! Your message has been sent successfully.</span>
+            </div>
+
+            <div id="contact-alert-error" class="form-feedback-alert error">
+                <i data-lucide="alert-circle"></i>
+                <span>Please complete all fields with a valid email.</span>
+            </div>
+
+            <form id="contact-form">
+                <div class="row">
+                    <div class="col-md-6 form-group">
+                        <label for="contact_name" class="form-label">Your Name *</label>
+                        <input type="text" id="contact_name" name="name" class="form-control-custom" placeholder="John Doe" required>
+                    </div>
+
+                    <div class="col-md-6 form-group">
+                        <label for="contact_email" class="form-label">Your Email *</label>
+                        <input type="email" id="contact_email" name="email" class="form-control-custom" placeholder="john@example.com" required>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="contact_subject" class="form-label">Subject *</label>
+                    <input type="text" id="contact_subject" name="subject" class="form-control-custom" placeholder="Project Inquiry / Job Opportunity" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="contact_message" class="form-label">Message *</label>
+                    <textarea id="contact_message" name="message" class="form-control-custom" placeholder="Hello Janarthanan, I'd like to discuss..." required></textarea>
+                </div>
+
+                <button type="submit" class="btn-glow-primary w-100" style="padding: 1rem;">
+                    <i data-lucide="send" style="width: 18px; height: 18px;"></i>
+                    <span>Send Message</span>
+                </button>
+            </form>
+        </div>
+    </div>
+</section>
+{% endblock %}

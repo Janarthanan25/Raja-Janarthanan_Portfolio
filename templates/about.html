@@ -1,0 +1,85 @@
+{% extends 'base.html' %}
+
+{% block title %}About | {{ profile.full_name if profile else 'Janarthanan' }} Full Stack Developer{% endblock %}
+
+{% block content %}
+<section class="section-wrapper" style="padding-top: 10rem;">
+    <div class="section-header">
+        <div class="section-tag">
+            <i data-lucide="user-check" style="width: 14px; height: 14px;"></i>
+            <span>Engineering Profile</span>
+        </div>
+        <h1 class="section-title">
+            About <span class="gradient-text">{{ profile.full_name if profile else 'Janarthanan' }}</span>
+        </h1>
+        <p class="section-subtitle">
+            {{ profile.headline if profile and profile.headline else 'CSE Student, Systems Thinker & Full Stack Developer with a deep curiosity for high-performance backends and machine learning.' }}
+        </p>
+    </div>
+
+    <div class="about-grid">
+        <div class="glass-card">
+            <h3 style="font-size: 1.5rem; margin-bottom: 1.2rem; display: flex; align-items: center; gap: 10px;">
+                <i data-lucide="compass" style="color: var(--neon-blue);"></i>
+                <span>Career Objective</span>
+            </h3>
+            <p class="about-text">
+                {{ profile.career_objective if profile else "To engineer high-performance software solutions, bridge complex backend architectures with sleek user experiences, and continuously innovate in full stack web development and AI." }}
+            </p>
+            <p class="about-text">
+                Currently pursuing {{ profile.degree_department if profile and profile.degree_department else 'Bachelor of Engineering in Computer Science and Engineering' }} at {{ profile.college_name if profile and profile.college_name else 'Anna University Affiliated Engineering College' }} ({{ profile.academic_year if profile and profile.academic_year else '2022 - 2026' }}) maintaining an {{ profile.cgpa if profile and profile.cgpa else '8.5+' }} CGPA. Experienced in designing relational schemas with MySQL, engineering RESTful services in Flask, and training neural models for computer vision and health diagnostics.
+            </p>
+
+            {% if profile and profile.certifications %}
+            <div style="margin-top: 1.5rem; padding: 1rem; background: rgba(157, 78, 221, 0.08); border: 1px solid rgba(157, 78, 221, 0.25); border-radius: 12px;">
+                <div style="font-size: 0.85rem; color: #d8b4fe; font-weight: 700; margin-bottom: 4px; display: flex; align-items: center; gap: 6px;">
+                    <i data-lucide="award" style="width: 16px; height: 16px; color: var(--neon-purple);"></i>
+                    <span>Certifications</span>
+                </div>
+                <div style="font-size: 0.9rem; color: var(--text-secondary);">{{ profile.certifications }}</div>
+            </div>
+            {% endif %}
+        </div>
+
+        <div class="glass-card">
+            <h3 class="strengths-title">
+                <i data-lucide="zap" style="color: var(--neon-purple);"></i>
+                <span>Technical Highlights & Strengths</span>
+            </h3>
+            <div class="strengths-tags" style="margin-top: 1.5rem;">
+                {% if profile and profile.strengths %}
+                    {% for strength in profile.strengths.split(',') %}
+                    {% if strength.strip() %}
+                    <div class="strength-pill"><span>{{ strength.strip() }}</span></div>
+                    {% endif %}
+                    {% endfor %}
+                {% else %}
+                    <div class="strength-pill"><span>Full Stack Web Development</span></div>
+                    <div class="strength-pill"><span>Python & Java Architecture</span></div>
+                    <div class="strength-pill"><span>MySQL & SQLAlchemy ORM</span></div>
+                    <div class="strength-pill"><span>Deep Learning & CNNs</span></div>
+                    <div class="strength-pill"><span>REST API Design & Testing</span></div>
+                    <div class="strength-pill"><span>Cloud & Containerization</span></div>
+                {% endif %}
+            </div>
+
+            {% if profile and profile.internship_details %}
+            <div style="margin-top: 1.5rem; padding: 1rem; background: rgba(0, 240, 255, 0.08); border: 1px solid rgba(0, 240, 255, 0.25); border-radius: 12px;">
+                <div style="font-size: 0.85rem; color: #67e8f9; font-weight: 700; margin-bottom: 4px; display: flex; align-items: center; gap: 6px;">
+                    <i data-lucide="briefcase" style="width: 16px; height: 16px; color: var(--neon-blue);"></i>
+                    <span>Internship Experience</span>
+                </div>
+                <div style="font-size: 0.9rem; color: var(--text-secondary);">{{ profile.internship_details }}</div>
+            </div>
+            {% endif %}
+
+            <div style="margin-top: 2rem;">
+                <a href="{{ url_for('index') }}#contact" class="btn-glow-primary">
+                    <i data-lucide="mail" style="width: 16px; height: 16px;"></i>
+                    <span>Connect With Me</span>
+                </a>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

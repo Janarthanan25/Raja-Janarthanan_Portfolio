@@ -1,0 +1,1214 @@
+{% extends 'base.html' %}
+{% from '_icons.html' import github_icon, linkedin_icon %}
+
+{% block title %}{{ profile.full_name if profile and profile.full_name else 'RAJA JANARTHANAN A' }} | CSE Student @ PSNACET & Full Stack Developer{% endblock %}
+
+{% block content %}
+
+<!-- ==========================================================================
+     1. HERO SECTION
+     ========================================================================== -->
+<section id="home" class="hero-section">
+    <div class="hero-grid">
+        <div class="hero-content">
+            <div class="hero-badge">
+                <span class="badge-pulse"></span>
+                <span>AVAILABLE FOR FULL-TIME ROLES & INTERNSHIPS</span>
+            </div>
+
+            <!-- Greeting updated per Requirement 1 -->
+            <p class="hero-greeting">
+                Hello World, I'm a CSE Student @ PSNACET
+            </p>
+
+            <h1 class="hero-name">
+                <span class="gradient-text">{{ profile.full_name if profile and profile.full_name else "RAJA JANARTHANAN A" }}</span>
+            </h1>
+
+            <div class="hero-typing-wrap">
+                <span id="typing-text"></span>
+                <span class="typing-cursor"></span>
+            </div>
+
+            <p class="hero-bio">
+                <span class="hero-bio-lead">Passionate About Systems &amp; Intelligence.</span> {{ profile.bio if profile and profile.bio else "Computer Science & Engineering undergraduate at PSNA College of Engineering and Technology dedicated to building robust, scalable web architectures and intelligent AI-driven applications. Experienced with modern Python Flask backends, responsive dark-mode frontends, and machine learning pipelines." }}
+            </p>
+
+            <!-- Hero Action Buttons -->
+            <div class="hero-cta-group">
+                <a href="#projects" class="btn-glow-primary">
+                    <i data-lucide="layers" style="width: 18px; height: 18px;"></i>
+                    <span>View My Projects</span>
+                </a>
+
+                <!-- Prominent Resume Download Button (Requirement 9) -->
+                <a href="/resume/download" 
+                   class="btn-glow-cyan" 
+                   download 
+                   target="_blank" 
+                   title="Download Latest Resume PDF">
+                    <i data-lucide="file-down" style="width: 18px; height: 18px;"></i>
+                    <span>Download Resume</span>
+                </a>
+
+                <a href="#contact" class="btn-glass">
+                    <i data-lucide="mail" style="width: 18px; height: 18px;"></i>
+                    <span>Contact Me</span>
+                </a>
+            </div>
+
+            <!-- Hero social links and IST clock -->
+            <div class="hero-social-links">
+                <a href="{{ profile.github_url if profile and profile.github_url else 'https://github.com/janarthanan-dev' }}" target="_blank" rel="noopener noreferrer" class="hero-social-pill" title="GitHub Profile" aria-label="GitHub Profile">
+                    {{ github_icon(16) }}
+                    <span class="link-text">GitHub</span>
+                </a>
+
+                <a href="{{ profile.linkedin_url if profile and profile.linkedin_url else 'https://linkedin.com/in/raja-janarthanan' }}" target="_blank" rel="noopener noreferrer" class="hero-social-pill" title="LinkedIn Profile" aria-label="LinkedIn Profile">
+                    {{ linkedin_icon(16, 'color: #60a5fa;') }}
+                    <span class="link-text">LinkedIn</span>
+                </a>
+
+                <a href="#ist-clock" class="hero-social-pill" title="Live Indian Standard Time">
+                    <i data-lucide="clock" style="width: 16px; height: 16px; color: var(--neon-blue);"></i>
+                    <span id="hero-mini-clock" class="link-text">IST (Asia/Kolkata)</span>
+                </a>
+            </div>
+
+            <!-- Quick Metrics -->
+            <div class="hero-stats" data-aos="fade-up" data-aos-delay="700">
+                <div class="stat-item">
+                    <span class="stat-number">{{ profile.cgpa if profile and profile.cgpa else "8.65" }}</span>
+                    <span class="stat-label">PSNACET CGPA</span>
+                </div>
+                <div class="stat-item">
+                    <span class="stat-number">3+</span>
+                    <span class="stat-label">Flagship Deep-Tech Systems</span>
+                </div>
+                <div class="stat-item">
+                    <span class="stat-number">{{ skills|length if skills else '10+' }}</span>
+                    <span class="stat-label">Technical Skills</span>
+                </div>
+                <div class="stat-item">
+                    <span class="stat-number">{{ certificates|length if certificates else '4' }}</span>
+                    <span class="stat-label">Verified Certifications</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Hero Visual Showcase (Full-Body Standing Portrait with Neon Futuristic Aura) -->
+        <div class="hero-visual" data-aos="fade-left" data-aos-delay="400">
+            <!-- Background Radial Glow Aura & Futuristic Glass Frame -->
+            <div class="portrait-backdrop-aura"></div>
+            <div class="portrait-glass-frame"></div>
+
+            <div class="hero-floating-pill pill-top">
+                <i data-lucide="brain-circuit" style="color: var(--neon-blue); width: 18px; height: 18px;"></i>
+                <span>AI & Deep Learning</span>
+            </div>
+
+            <!-- Full-Body Standing Portrait -->
+            <div class="portrait-wrapper avatar-wrapper">
+                <img src="{{ profile.profile_image if profile and profile.profile_image else '/static/uploads/raja_portrait.png' }}" 
+                     alt="{{ profile.full_name if profile else 'RAJA JANARTHANAN A' }}" 
+                     class="portrait-image avatar-image"
+                     loading="eager"
+                     decoding="async">
+            </div>
+
+            <div class="hero-floating-pill pill-bottom">
+                <i data-lucide="server" style="color: var(--neon-purple); width: 18px; height: 18px;"></i>
+                <span>Flask REST Architect</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Animated Scroll-Down Indicator (BATRON-Inspired) -->
+    <a href="#about" class="hero-scroll-indicator" aria-label="Scroll to About Section">
+        <span class="scroll-indicator-text">SCROLL</span>
+        <div class="scroll-mouse">
+            <span class="scroll-wheel"></span>
+        </div>
+        <div class="scroll-chevron">
+            <i data-lucide="chevron-down"></i>
+        </div>
+    </a>
+</section>
+
+<!-- ==========================================================================
+     2. ABOUT SECTION
+     ========================================================================== -->
+<section id="about" class="section-wrapper" data-aos="fade-up">
+    <div class="section-header">
+        <div class="section-tag">
+            <i data-lucide="user-check" style="width: 14px; height: 14px;"></i>
+            <span>Who I Am</span>
+        </div>
+        <h2 class="section-title">
+            Passionate About <span class="gradient-text">Systems & Intelligence</span>
+        </h2>
+        <p class="section-subtitle">
+            Bridging scalable server architecture with sleek, high-concurrency interfaces and intelligent neural pipelines.
+        </p>
+    </div>
+
+    <div class="about-grid">
+        <div class="glass-card about-card-left" data-aos="fade-right">
+            <div>
+                <h3 style="font-size: 1.5rem; margin-bottom: 1.2rem; display: flex; align-items: center; gap: 10px;">
+                    <i data-lucide="compass" style="color: var(--neon-blue);"></i>
+                    <span>Career Objective</span>
+                </h3>
+                <p class="about-text">
+                    {{ profile.career_objective if profile and profile.career_objective else "To engineer high-performance software solutions, bridge complex backend architectures with sleek user experiences, and continuously innovate in full stack web development and AI." }}
+                </p>
+                <p class="about-text">
+                    Currently pursuing B.E. Computer Science and Engineering at <strong>PSNA College of Engineering and Technology (PSNACET)</strong>, I combine theoretical computer science principles—algorithms, distributed databases, and computational theory—with hands-on production code. I thrive on solving real-world challenges through automation, clean architectures, and modern engineering best practices.
+                </p>
+            </div>
+
+            <div class="about-highlights">
+                <div class="highlight-box">
+                    <div class="highlight-icon">
+                        <i data-lucide="cpu"></i>
+                    </div>
+                    <div>
+                        <h4 class="highlight-title">{{ profile.ai_ml_focus_title if profile and profile.ai_ml_focus_title else 'AI & ML Focus' }}</h4>
+                        <p class="highlight-desc">{{ profile.ai_ml_focus_description if profile and profile.ai_ml_focus_description else 'Convolutional models, predictive analytics & Grad-CAM.' }}</p>
+                    </div>
+                </div>
+
+                <div class="highlight-box">
+                    <div class="highlight-icon">
+                        <i data-lucide="database"></i>
+                    </div>
+                    <div>
+                        <h4 class="highlight-title">{{ profile.backend_precision_title if profile and profile.backend_precision_title else 'Backend Precision' }}</h4>
+                        <p class="highlight-desc">{{ profile.backend_precision_description if profile and profile.backend_precision_description else 'REST APIs, MySQL relational schemas, and SQLAlchemy ORM.' }}</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="glass-card" data-aos="fade-left">
+            <h3 class="strengths-title">
+                <i data-lucide="zap" style="color: var(--neon-purple);"></i>
+                <span>Core Engineering Strengths</span>
+            </h3>
+            <p class="about-text" style="margin-bottom: 2rem;">
+                Continuous self-learner with a track record of implementing scalable systems from scratch and collaborating across agile workflows.
+            </p>
+
+            <div class="strengths-tags">
+                {% if profile and profile.strengths %}
+                    {% for strength in profile.strengths.split(',') %}
+                    {% if strength.strip() %}
+                    <div class="strength-pill">
+                        <i data-lucide="check-circle-2" style="width: 16px; height: 16px; color: var(--neon-blue);"></i>
+                        <span>{{ strength.strip() }}</span>
+                    </div>
+                    {% endif %}
+                    {% endfor %}
+                {% else %}
+                    <div class="strength-pill">
+                        <i data-lucide="check-circle-2" style="width: 16px; height: 16px; color: var(--neon-blue);"></i>
+                        <span>Full Stack Architecture</span>
+                    </div>
+                    <div class="strength-pill">
+                        <i data-lucide="check-circle-2" style="width: 16px; height: 16px; color: var(--neon-blue);"></i>
+                        <span>Machine Learning Pipelines</span>
+                    </div>
+                    <div class="strength-pill">
+                        <i data-lucide="check-circle-2" style="width: 16px; height: 16px; color: var(--neon-blue);"></i>
+                        <span>RESTful API Engineering</span>
+                    </div>
+                    <div class="strength-pill">
+                        <i data-lucide="check-circle-2" style="width: 16px; height: 16px; color: var(--neon-blue);"></i>
+                        <span>Clean Code & Optimization</span>
+                    </div>
+                {% endif %}
+            </div>
+
+            <!-- College & Professional summary pills -->
+            <div style="margin-top: 1.5rem; display: flex; flex-direction: column; gap: 0.9rem;">
+                <div style="padding: 1rem 1.2rem; background: rgba(0, 240, 255, 0.08); border: 1px solid rgba(0, 240, 255, 0.25); border-radius: 12px;">
+                    <div style="font-size: 0.85rem; color: #67e8f9; font-weight: 700; margin-bottom: 4px; display: flex; align-items: center; gap: 6px;">
+                        <i data-lucide="graduation-cap" style="width: 16px; height: 16px; color: var(--neon-blue);"></i>
+                        <span>Academic Standing</span>
+                    </div>
+                    <div style="font-size: 0.9rem; color: var(--text-secondary); line-height: 1.5;">
+                        {{ profile.college_name if profile and profile.college_name else 'PSNA College of Engineering & Technology (PSNACET)' }} &bull; B.E. Computer Science & Engineering (2022 - 2026)
+                    </div>
+                </div>
+
+                {% if profile and profile.certifications %}
+                <div style="padding: 1rem 1.2rem; background: rgba(157, 78, 221, 0.08); border: 1px solid rgba(157, 78, 221, 0.25); border-radius: 12px;">
+                    <div style="font-size: 0.85rem; color: #d8b4fe; font-weight: 700; margin-bottom: 4px; display: flex; align-items: center; gap: 6px;">
+                        <i data-lucide="award" style="width: 16px; height: 16px; color: var(--neon-purple);"></i>
+                        <span>Verified Certifications</span>
+                    </div>
+                    <div style="font-size: 0.9rem; color: var(--text-secondary); line-height: 1.5;">{{ profile.certifications }}</div>
+                </div>
+                {% endif %}
+            </div>
+
+            <div style="margin-top: 2rem; padding-top: 1.5rem; border-top: 1px solid var(--border-subtle);">
+                <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem;">
+                    <div>
+                        <div style="font-size: 0.82rem; color: var(--text-muted); text-transform: uppercase;">Location</div>
+                        <div style="font-weight: 600; color: var(--text-primary);">{{ profile.location if profile else "Tamil Nadu, India" }}</div>
+                    </div>
+                    <div>
+                        <div style="font-size: 0.82rem; color: var(--text-muted); text-transform: uppercase;">Email</div>
+                        <div style="font-weight: 600; color: var(--neon-blue);">{{ profile.email if profile else "janarthanan.dev@gmail.com" }}</div>
+                    </div>
+                    <div>
+                        <div style="font-size: 0.82rem; color: var(--text-muted); text-transform: uppercase;">Status</div>
+                        <div style="font-weight: 600; color: #10b981;">Available Immediately</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ==========================================================================
+     3. TECHNICAL SKILLS MANAGEMENT (Enhanced Animated Cards & Icons)
+     ========================================================================== -->
+<section id="skills" class="section-wrapper" data-aos="fade-up">
+    <div class="section-header">
+        <div class="section-tag">
+            <i data-lucide="code" style="width: 14px; height: 14px;"></i>
+            <span>Technical Arsenal</span>
+        </div>
+        <h2 class="section-title">
+            Skills & <span class="gradient-text">Proficiencies</span>
+        </h2>
+        <p class="section-subtitle">
+            Demonstrated capabilities across core programming languages, modern backend frameworks, database design, and machine learning.
+        </p>
+    </div>
+
+    <!-- Category Filter Buttons -->
+    <div class="skills-filter-container">
+        <button class="skill-filter-btn active" data-filter="all">All Skills</button>
+        <button class="skill-filter-btn" data-filter="Programming Languages">Languages</button>
+        <button class="skill-filter-btn" data-filter="Backend">Backend</button>
+        <button class="skill-filter-btn" data-filter="Frontend">Frontend</button>
+        <button class="skill-filter-btn" data-filter="Database">Database</button>
+        <button class="skill-filter-btn" data-filter="AI/ML">AI & Machine Learning</button>
+        <button class="skill-filter-btn" data-filter="Tools">Tools & DevOps</button>
+    </div>
+
+    <!-- Animated Dynamic Skills Grid -->
+    <div class="skills-grid-modern">
+        {% if skills and skills|length > 0 %}
+            {% for skill in skills %}
+            <a href="{{ skill.docs_url or '#' }}" 
+               target="{{ '_blank' if skill.docs_url else '_self' }}" 
+               class="skill-card-modern" 
+               data-category="{{ skill.category }}"
+               data-aos="fade-up" 
+               data-aos-delay="{{ (loop.index % 6) * 80 }}"
+               title="{{ 'Click to visit official ' + skill.name + ' documentation' if skill.docs_url else skill.name }}">
+                <div class="skill-card-top">
+                    <div class="skill-logo-wrap">
+                        {% if skill.image_url and skill.image_url.startswith('http') %}
+                            <img src="{{ skill.image_url }}" alt="{{ skill.name }}" loading="lazy">
+                        {% elif 'python' in skill.name.lower() %}
+                            <img src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/python/python-original.svg" alt="Python">
+                        {% elif 'java' in skill.name.lower() and 'script' not in skill.name.lower() %}
+                            <img src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/java/java-original.svg" alt="Java">
+                        {% elif 'javascript' in skill.name.lower() %}
+                            <img src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/javascript/javascript-original.svg" alt="JavaScript">
+                        {% elif 'flask' in skill.name.lower() %}
+                            <img src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/flask/flask-original.svg" alt="Flask">
+                        {% elif 'html' in skill.name.lower() or 'css' in skill.name.lower() %}
+                            <img src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/html5/html5-original.svg" alt="HTML5 & CSS3">
+                        {% elif 'bootstrap' in skill.name.lower() %}
+                            <img src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/bootstrap/bootstrap-original.svg" alt="Bootstrap">
+                        {% elif 'mysql' in skill.name.lower() %}
+                            <img src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/mysql/mysql-original.svg" alt="MySQL">
+                        {% elif 'machine' in skill.name.lower() or 'tensorflow' in skill.name.lower() or 'ai' in skill.name.lower() %}
+                            <img src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/tensorflow/tensorflow-original.svg" alt="Machine Learning">
+                        {% elif 'git' in skill.name.lower() %}
+                            <img src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/git/git-original.svg" alt="Git & GitHub">
+                        {% else %}
+                            <i data-lucide="{{ skill.icon_class or 'code' }}" style="width: 24px; height: 24px; color: var(--neon-blue);"></i>
+                        {% endif %}
+                    </div>
+                    <span class="skill-cat-badge">{{ skill.category }}</span>
+                </div>
+
+                <div class="skill-card-title">
+                    <span class="skill-title-name">{{ skill.name }}</span>
+                    <span class="skill-percent-num">{{ skill.proficiency }}%</span>
+                </div>
+
+                <div class="skill-bar-track-modern">
+                    <div class="skill-bar-fill-modern skill-bar-fill" data-percent="{{ skill.proficiency }}" style="width: {{ skill.proficiency }}%;"></div>
+                </div>
+
+                <div class="skill-card-footer">
+                    <span>{{ 'Click for Official Docs' if skill.docs_url else 'Verified Proficiency' }}</span>
+                    <i data-lucide="{{ 'external-link' if skill.docs_url else 'check-circle' }}"></i>
+                </div>
+            </a>
+            {% endfor %}
+        {% else %}
+            <!-- Fallback Core Skills -->
+            <div class="skill-card-modern" data-category="Programming Languages">
+                <div class="skill-card-top">
+                    <div class="skill-logo-wrap">
+                        <img src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/python/python-original.svg" alt="Python">
+                    </div>
+                    <span class="skill-cat-badge">Programming Languages</span>
+                </div>
+                <div class="skill-card-title">
+                    <span class="skill-title-name">Python</span>
+                    <span class="skill-percent-num">90%</span>
+                </div>
+                <div class="skill-bar-track-modern">
+                    <div class="skill-bar-fill-modern" style="width: 90%;"></div>
+                </div>
+            </div>
+        {% endif %}
+    </div>
+</section>
+
+<!-- ==========================================================================
+     4. INTERNSHIP EXPERIENCE SECTION (Requirement 3)
+     ========================================================================== -->
+<section id="experience" class="section-wrapper" data-aos="fade-up">
+    <div class="section-header">
+        <div class="section-tag">
+            <i data-lucide="briefcase" style="width: 14px; height: 14px;"></i>
+            <span>Professional Journey</span>
+        </div>
+        <h2 class="section-title">
+            Internship <span class="gradient-text">Experience</span>
+        </h2>
+        <p class="section-subtitle">
+            Hands-on software development and machine learning internships delivering robust engineering solutions.
+        </p>
+    </div>
+
+    <div class="internship-grid">
+        {% if internships and internships|length > 0 %}
+            {% for item in internships %}
+            <div class="internship-card" data-aos="fade-up" data-aos-delay="{{ loop.index * 120 }}">
+                <div>
+                    <div class="internship-header">
+                        <div class="internship-logo-box">
+                            {% if item.company_logo and item.company_logo.startswith('http') %}
+                                <img src="{{ item.company_logo }}" alt="{{ item.company_name }}">
+                            {% elif item.company_logo %}
+                                <img src="{{ item.company_logo }}" alt="{{ item.company_name }}">
+                            {% else %}
+                                <i data-lucide="building" style="width: 28px; height: 28px; color: var(--neon-blue);"></i>
+                            {% endif %}
+                        </div>
+                        <div>
+                            <h3 class="internship-role">{{ item.role }}</h3>
+                            <div class="internship-company">
+                                <i data-lucide="building-2" style="width: 15px; height: 15px;"></i>
+                                <span>{{ item.company_name }}</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="internship-meta-row">
+                        {% if item.duration %}
+                        <span class="internship-duration-pill">{{ item.duration }}</span>
+                        {% endif %}
+                        {% if item.start_date or item.end_date %}
+                        <span>
+                            <i data-lucide="calendar" style="width: 14px; height: 14px; display: inline-block; vertical-align: middle;"></i>
+                            {{ item.start_date or '' }} {% if item.end_date %}— {{ item.end_date }}{% endif %}
+                        </span>
+                        {% endif %}
+                    </div>
+
+                    <p class="internship-desc">{{ item.description }}</p>
+
+                    {% if item.technologies %}
+                    <div class="internship-tech-stack">
+                        {% for tech in item.get_tech_list() %}
+                        <span class="tech-pill">{{ tech }}</span>
+                        {% endfor %}
+                    </div>
+                    {% endif %}
+                </div>
+
+                <div class="internship-actions">
+                    {% if item.certificate_url %}
+                    <button class="btn-glow-primary btn-sm btn-preview-cert"
+                            data-title="{{ item.company_name }} — {{ item.role }}"
+                            data-org="{{ item.company_name }}"
+                            data-date="{{ item.end_date or item.duration }}"
+                            data-desc="{{ item.description }}"
+                            data-file="{{ item.certificate_url }}"
+                            data-type="{{ 'pdf' if item.certificate_url.endswith('.pdf') else 'image' }}">
+                        <i data-lucide="award" style="width: 15px; height: 15px;"></i>
+                        <span>View Certificate</span>
+                    </button>
+
+                    <a href="{{ item.certificate_url }}" class="btn-glass btn-sm" download target="_blank" title="Download Internship Certificate">
+                        <i data-lucide="download" style="width: 15px; height: 15px;"></i>
+                        <span>Download</span>
+                    </a>
+                    {% else %}
+                    <span style="font-size: 0.82rem; color: var(--text-muted); font-style: italic;">
+                        <i data-lucide="check-circle" style="width: 14px; height: 14px; display: inline-block; vertical-align: middle; color: #10b981;"></i>
+                        Experience Verified
+                    </span>
+                    {% endif %}
+                </div>
+            </div>
+            {% endfor %}
+        {% else %}
+            <!-- Fallback Placeholder -->
+            <div class="internship-card" data-aos="fade-up">
+                <div class="internship-header">
+                    <div class="internship-logo-box">
+                        <i data-lucide="briefcase" style="width: 28px; height: 28px; color: var(--neon-blue);"></i>
+                    </div>
+                    <div>
+                        <h3 class="internship-role">Software Engineering Intern</h3>
+                        <div class="internship-company">Open for Industry Internships</div>
+                    </div>
+                </div>
+                <p class="internship-desc">
+                    Actively seeking internship opportunities to apply expertise in Full Stack Flask Architecture, Machine Learning, and Cloud Infrastructure.
+                </p>
+                <div class="internship-actions">
+                    <a href="#contact" class="btn-glow-primary btn-sm">
+                        <i data-lucide="send" style="width: 15px; height: 15px;"></i>
+                        <span>Hire Me for Internship</span>
+                    </a>
+                </div>
+            </div>
+        {% endif %}
+    </div>
+</section>
+
+<!-- ==========================================================================
+     5. CERTIFICATES & CREDENTIALS GALLERY (Requirement 4)
+     ========================================================================== -->
+<section id="certificates" class="section-wrapper" data-aos="fade-up">
+    <div class="section-header">
+        <div class="section-tag">
+            <i data-lucide="award" style="width: 14px; height: 14px;"></i>
+            <span>Verified Credentials</span>
+        </div>
+        <h2 class="section-title">
+            Certifications & <span class="gradient-text">Badges</span>
+        </h2>
+        <p class="section-subtitle">
+            Industry-recognized certifications in Cloud Engineering, Deep Learning, Full Stack Development, and Data Science.
+        </p>
+    </div>
+
+    <div class="certificates-grid">
+        {% if certificates and certificates|length > 0 %}
+            {% for cert in certificates %}
+            <div class="cert-card" data-aos="fade-up" data-aos-delay="{{ (loop.index % 4) * 100 }}">
+                <div class="cert-thumb-wrap">
+                    {% if cert.file_url and not cert.file_url.endswith('.pdf') %}
+                        <img src="{{ cert.file_url }}" alt="{{ cert.title }}" class="cert-thumb-img" loading="lazy">
+                    {% else %}
+                        <div style="display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px;">
+                            <i data-lucide="file-text" style="width: 48px; height: 48px; color: var(--neon-purple);"></i>
+                            <span style="font-family: var(--font-mono); font-size: 0.8rem; color: #d8b4fe;">PDF CERTIFICATE</span>
+                        </div>
+                    {% endif %}
+                    <span class="cert-type-badge">
+                        <i data-lucide="{{ 'file-text' if cert.file_type == 'pdf' or cert.file_url.endswith('.pdf') else 'image' }}" style="width: 12px; height: 12px;"></i>
+                        <span>{{ 'PDF' if cert.file_type == 'pdf' or cert.file_url.endswith('.pdf') else 'Verified' }}</span>
+                    </span>
+                    <span class="cert-org-badge">{{ cert.issuing_organization }}</span>
+                </div>
+
+                <div class="cert-body">
+                    <div>
+                        <h3 class="cert-title">{{ cert.title }}</h3>
+                        <div class="cert-meta">
+                            {% if cert.issue_date %}
+                            <i data-lucide="calendar" style="width: 13px; height: 13px;"></i>
+                            <span>Issued {{ cert.issue_date }}</span>
+                            {% endif %}
+                            {% if cert.credential_id %}
+                            <span>&bull; ID: <code style="color: var(--neon-blue); font-size: 0.8rem;">{{ cert.credential_id }}</code></span>
+                            {% endif %}
+                        </div>
+                        {% if cert.description %}
+                        <p class="cert-desc">{{ cert.description }}</p>
+                        {% endif %}
+                    </div>
+
+                    <div class="cert-actions">
+                        <button class="btn-glow-primary btn-sm btn-preview-cert"
+                                data-title="{{ cert.title }}"
+                                data-org="{{ cert.issuing_organization }}"
+                                data-date="{{ cert.issue_date }}"
+                                data-desc="{{ cert.description }}"
+                                data-file="{{ cert.file_url }}"
+                                data-type="{{ cert.file_type }}"
+                                data-verify="{{ cert.credential_url or '' }}">
+                            <i data-lucide="eye" style="width: 14px; height: 14px;"></i>
+                            <span>Preview</span>
+                        </button>
+
+                        <a href="{{ cert.file_url }}" class="btn-glass btn-sm" download target="_blank" title="Download Certificate">
+                            <i data-lucide="download" style="width: 14px; height: 14px;"></i>
+                        </a>
+
+                        {% if cert.credential_url %}
+                        <a href="{{ cert.credential_url }}" target="_blank" rel="noopener noreferrer" class="btn-glass btn-sm" title="Verify Online">
+                            <i data-lucide="external-link" style="width: 14px; height: 14px;"></i>
+                        </a>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        {% else %}
+            <div class="cert-card" data-aos="fade-up">
+                <div class="cert-body">
+                    <h3 class="cert-title">Google Cloud Associate Cloud Engineer</h3>
+                    <p class="cert-desc">Certified credential demonstrating scalable infrastructure deployment and access security management.</p>
+                </div>
+            </div>
+        {% endif %}
+    </div>
+</section>
+
+<!-- ==========================================================================
+     6. PROJECTS SECTION (Enhanced Cards, Thumbnails & Links)
+     ========================================================================== -->
+<section id="projects" class="section-wrapper" data-aos="fade-up">
+    <div class="section-header">
+        <div class="section-tag">
+            <i data-lucide="layers" style="width: 14px; height: 14px;"></i>
+            <span>Featured Work</span>
+        </div>
+        <h2 class="section-title">
+            Deep-Tech & <span class="gradient-text">Flagship Projects</span>
+        </h2>
+        <p class="section-subtitle">
+            Engineered with modern algorithms, production-grade backends, responsive aesthetics, and verified technical architectures.
+        </p>
+    </div>
+
+    <!-- Category Filters -->
+    <div class="projects-filter-bar">
+        <button class="filter-btn active" data-filter="all">All Projects</button>
+        <button class="filter-btn" data-filter="ai">AI & Machine Learning</button>
+        <button class="filter-btn" data-filter="cloud">Full Stack & Cloud</button>
+    </div>
+
+    <div class="projects-grid">
+        {% if projects and projects|length > 0 %}
+            {% for project in projects %}
+            <div class="project-card" data-category="{{ 'ai' if 'AI' in project.title or 'Prediction' in project.title or 'Fracture' in project.title else 'cloud' }}" data-aos="fade-up" data-aos-delay="{{ loop.index * 100 }}">
+                <div class="project-preview">
+                    {% if project.image_url and project.image_url.startswith('http') %}
+                        <img src="{{ project.image_url }}" alt="{{ project.title }}" loading="lazy">
+                    {% else %}
+                        <div class="project-preview-mockup">
+                            <div class="mockup-icon">
+                                <i data-lucide="{{ 'scan-line' if loop.index == 1 else 'activity' if loop.index == 2 else 'cloud-lightning' }}" style="width: 48px; height: 48px;"></i>
+                            </div>
+                            <span class="mockup-code-badge">{{ project.technologies.split(',')[0] if project.technologies else "Python" }}</span>
+                        </div>
+                    {% endif %}
+                    <span class="project-tag-badge">{{ "Flagship AI" if loop.index == 1 else "Predictive ML" if loop.index == 2 else "Cloud & Microservices" }}</span>
+                </div>
+
+                <div class="project-body">
+                    <h3 class="project-title">{{ project.title }}</h3>
+                    <div class="project-subtitle">{{ project.subtitle or "Production-ready engineering prototype" }}</div>
+                    <p class="project-desc">{{ project.description }}</p>
+
+                    <div class="project-tech-stack">
+                        {% for tech in project.get_tech_list() %}
+                            <span class="tech-pill">{{ tech }}</span>
+                        {% endfor %}
+                    </div>
+
+                    <div class="project-actions">
+                        <button class="btn-glow-primary btn-sm btn-view-details" 
+                                data-title="{{ project.title }}"
+                                data-category="{{ project.subtitle or 'Engineering Project' }}"
+                                data-desc="{{ project.description }}"
+                                data-detailed="{{ project.detailed_content or project.description }}"
+                                data-tech="{{ project.technologies }}"
+                                data-github="{{ project.github_url or '#' }}"
+                                data-live="{{ project.live_demo_url or '#' }}">
+                            <i data-lucide="eye" style="width: 14px; height: 14px;"></i>
+                            <span>View Details</span>
+                        </button>
+
+                        {% if project.github_url %}
+                        <a href="{{ project.github_url }}" target="_blank" rel="noopener noreferrer" class="btn-glass btn-sm" title="View Source Code on GitHub" aria-label="View Source Code on GitHub">
+                            <i data-lucide="code-2" aria-hidden="true" style="width: 14px; height: 14px;"></i>
+                            <span class="d-none d-sm-inline">Code</span>
+                        </a>
+                        {% endif %}
+
+                        {% if project.live_demo_url %}
+                        <a href="{{ project.live_demo_url }}" target="_blank" rel="noopener noreferrer" class="btn-glass btn-sm" title="Open Live Demo">
+                            <i data-lucide="external-link" style="width: 14px; height: 14px;"></i>
+                            <span class="d-none d-sm-inline">Demo</span>
+                        </a>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        {% endif %}
+    </div>
+</section>
+
+<!-- ==========================================================================
+     7. EDUCATION & QUALIFICATIONS (School, Diploma, College + Semester 3 to 8)
+     ========================================================================== -->
+<section id="education" class="section-wrapper" data-aos="fade-up">
+    <div class="section-header">
+        <div class="section-tag">
+            <i data-lucide="graduation-cap" style="width: 14px; height: 14px;"></i>
+            <span>Academic Background</span>
+        </div>
+        <h2 class="section-title">
+            Education & <span class="gradient-text">Qualifications</span>
+        </h2>
+        <p class="section-subtitle">
+            Strong academic track record across Engineering College (PSNACET), Diploma in Computer Engineering, and High School.
+        </p>
+    </div>
+
+    <!-- Academic Timeline: College, Diploma, School -->
+    <div class="education-timeline">
+        {% if education and education|length > 0 %}
+            {% for edu in education %}
+            <div class="timeline-item" data-aos="fade-left" data-aos-delay="{{ loop.index * 100 }}">
+                <div class="timeline-dot"></div>
+                <div class="timeline-card">
+                    <div style="display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 8px; margin-bottom: 0.5rem;">
+                        <span class="timeline-date">{{ edu.start_year }} — {{ edu.end_year }}</span>
+                        <span style="font-size: 0.75rem; text-transform: uppercase; font-weight: 700; padding: 3px 10px; border-radius: var(--radius-full); background: rgba(0, 240, 255, 0.12); color: var(--neon-blue); border: 1px solid rgba(0, 240, 255, 0.3);">
+                            {{ edu.level|capitalize if edu.level else 'College' }}
+                        </span>
+                    </div>
+
+                    <h3 class="timeline-degree">{{ edu.degree }}</h3>
+                    <div class="timeline-institution">
+                        <strong>{{ edu.institution }}</strong>
+                        {% if edu.district %} &bull; {{ edu.district }}{% endif %}
+                        {% if edu.location and edu.location != edu.district %} ({{ edu.location }}){% endif %}
+                    </div>
+
+                    <div style="margin: 0.6rem 0; font-size: 0.9rem; color: #a5f3fc; font-weight: 600;">
+                        {% if edu.marks_percentage %}
+                            <span>Marks / Percentage: {{ edu.marks_percentage }}</span>
+                            {% if edu.grade_or_gpa and edu.grade_or_gpa != edu.marks_percentage %}
+                                <span style="color: var(--text-muted); font-size: 0.85rem;">({{ edu.grade_or_gpa }})</span>
+                            {% endif %}
+                        {% elif edu.grade_or_gpa %}
+                            <span>Percentage / CGPA: {{ edu.grade_or_gpa }}</span>
+                        {% endif %}
+                        {% if edu.academic_year %} &bull; Academic Year: {{ edu.academic_year }}{% endif %}
+                    </div>
+
+                    <p class="timeline-desc">
+                        {{ edu.description or "Rigorous curriculum covering computational logic, data structures, algorithm design, software architecture, and systems engineering." }}
+                    </p>
+                </div>
+            </div>
+            {% endfor %}
+        {% endif %}
+    </div>
+
+    <!-- Semester 3 to 8 Academic Results & Mark Sheets (Requirement 6) -->
+    <div class="semesters-container" data-aos="fade-up">
+        <div class="semesters-title-bar">
+            <div>
+                <h3 style="font-size: 1.4rem; font-weight: 700; color: #fff; display: flex; align-items: center; gap: 10px;">
+                    <i data-lucide="award" style="color: var(--neon-blue);"></i>
+                    <span>Semester 3 to Semester 8 Academic Results</span>
+                </h3>
+                <p style="font-size: 0.88rem; color: var(--text-secondary); margin-top: 4px;">
+                    Verified semester mark sheets and cumulative grade performance at PSNA College of Engineering and Technology.
+                </p>
+            </div>
+            <div class="status-indicator">
+                <span class="status-dot"></span>
+                <span>All Semesters Cleared (PASS)</span>
+            </div>
+        </div>
+
+        <div class="semesters-grid">
+            {% if semester_results and semester_results|length > 0 %}
+                {% for sem in semester_results %}
+                <div class="sem-card" data-aos="fade-up" data-aos-delay="{{ loop.index * 60 }}">
+                    <div class="sem-header">
+                        <span class="sem-badge">Semester {{ sem.semester_number }}</span>
+                        <span class="sem-status-pass">
+                            <i data-lucide="check" style="width: 12px; height: 12px;"></i>
+                            <span>{{ sem.result_status or 'PASS' }}</span>
+                        </span>
+                    </div>
+
+                    <div style="font-size: 0.88rem; font-weight: 600; color: #fff; margin-bottom: 0.4rem;">
+                        {{ sem.semester_name or ('Semester ' ~ sem.semester_number) }}
+                    </div>
+
+                    <div style="font-size: 0.78rem; color: var(--text-muted); margin-bottom: 0.8rem;">
+                        {{ sem.academic_year or 'Engineering Academic Year' }}
+                    </div>
+
+                    <div class="sem-metrics-row">
+                        {% if sem.cgpa %}
+                        <div class="sem-metric-item">
+                            <span class="sem-metric-label">CGPA</span>
+                            <span class="sem-metric-value">{{ sem.cgpa }}</span>
+                        </div>
+                        {% endif %}
+                        {% if sem.gpa %}
+                        <div class="sem-metric-item">
+                            <span class="sem-metric-label">SGPA</span>
+                            <span class="sem-metric-value" style="color: var(--neon-purple);">{{ sem.gpa }}</span>
+                        </div>
+                        {% endif %}
+                        {% if sem.total_credits %}
+                        <div class="sem-metric-item">
+                            <span class="sem-metric-label">Credits</span>
+                            <span class="sem-metric-value" style="color: #6ee7b7; font-size: 1rem;">{{ sem.total_credits }}</span>
+                        </div>
+                        {% endif %}
+                    </div>
+
+                    {% if sem.marks_details %}
+                    <p class="sem-details-text">{{ sem.marks_details }}</p>
+                    {% endif %}
+
+                    <div class="sem-actions">
+                        {% if sem.marksheet_file %}
+                        <button class="btn-glow-primary btn-sm btn-preview-marksheet"
+                                data-sem="{{ sem.semester_number }}"
+                                data-name="{{ sem.semester_name }}"
+                                data-year="{{ sem.academic_year }}"
+                                data-cgpa="{{ sem.cgpa }}"
+                                data-gpa="{{ sem.gpa }}"
+                                data-details="{{ sem.marks_details }}"
+                                data-file="{{ sem.marksheet_file }}">
+                            <i data-lucide="eye" style="width: 14px; height: 14px;"></i>
+                            <span>View Mark Sheet</span>
+                        </button>
+
+                        <a href="{{ sem.marksheet_file }}" class="btn-glass btn-sm" download target="_blank" title="Download Mark Sheet">
+                            <i data-lucide="download" style="width: 14px; height: 14px;"></i>
+                        </a>
+                        {% else %}
+                        <span style="font-size: 0.78rem; color: var(--text-muted); font-style: italic;">
+                            Mark sheet available upon request
+                        </span>
+                        {% endif %}
+                    </div>
+                </div>
+                {% endfor %}
+            {% endif %}
+        </div>
+    </div>
+</section>
+
+<!-- ==========================================================================
+     8. ANIMATED INDIAN DIGITAL CLOCK WIDGET (Requirement 10)
+     ========================================================================== -->
+<section id="ist-clock" class="section-wrapper" data-aos="fade-up">
+    <div class="section-header">
+        <div class="section-tag">
+            <i data-lucide="clock" style="width: 14px; height: 14px;"></i>
+            <span>Live Time Engine</span>
+        </div>
+        <h2 class="section-title">
+            Indian Standard <span class="gradient-text">Time (IST)</span>
+        </h2>
+        <p class="section-subtitle">
+            Synchronized with Asia/Kolkata timezone (UTC+5:30) &bull; Accurate 12-hour format with animated analog movement.
+        </p>
+    </div>
+
+    <div class="clock-section-card">
+        <!-- Analog Clock Face -->
+        <div class="clock-analog-wrap">
+            <div class="analog-clock-face">
+                <!-- 12 Hour Ticks -->
+                <div class="analog-clock-tick major" style="transform: rotate(0deg);"></div>
+                <div class="analog-clock-tick" style="transform: rotate(30deg);"></div>
+                <div class="analog-clock-tick" style="transform: rotate(60deg);"></div>
+                <div class="analog-clock-tick major" style="transform: rotate(90deg);"></div>
+                <div class="analog-clock-tick" style="transform: rotate(120deg);"></div>
+                <div class="analog-clock-tick" style="transform: rotate(150deg);"></div>
+                <div class="analog-clock-tick major" style="transform: rotate(180deg);"></div>
+                <div class="analog-clock-tick" style="transform: rotate(210deg);"></div>
+                <div class="analog-clock-tick" style="transform: rotate(240deg);"></div>
+                <div class="analog-clock-tick major" style="transform: rotate(270deg);"></div>
+                <div class="analog-clock-tick" style="transform: rotate(300deg);"></div>
+                <div class="analog-clock-tick" style="transform: rotate(330deg);"></div>
+
+                <!-- Hands -->
+                <div id="ist-hour-hand" class="analog-hand hour-hand"></div>
+                <div id="ist-minute-hand" class="analog-hand minute-hand"></div>
+                <div id="ist-second-hand" class="analog-hand second-hand"></div>
+                <div class="analog-center-dot"></div>
+            </div>
+        </div>
+
+        <!-- Digital Clock Display -->
+        <div class="clock-digital-content">
+            <div class="clock-timezone-badge">
+                <span class="clock-pulse-dot"></span>
+                <span>IST &bull; Asia/Kolkata (UTC +05:30)</span>
+            </div>
+
+            <div class="digital-time-display">
+                <span id="ist-digital-time">--:--:--</span>
+                <span id="ist-digital-ampm" class="digital-ampm-badge">--</span>
+            </div>
+
+            <div id="ist-digital-date" class="digital-date-display">
+                Loading Indian Standard Time...
+            </div>
+
+            <div class="clock-info-note">
+                <i data-lucide="globe" style="width: 14px; height: 14px; display: inline-block; vertical-align: middle; color: var(--neon-blue);"></i>
+                Calculated dynamically via UTC offset &bull; Always displays true Indian time for all global visitors.
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ==========================================================================
+     9. SERVICES SECTION
+     ========================================================================== -->
+<section id="services" class="section-wrapper" data-aos="fade-up">
+    <div class="section-header">
+        <div class="section-tag">
+            <i data-lucide="briefcase" style="width: 14px; height: 14px;"></i>
+            <span>Solutions Provided</span>
+        </div>
+        <h2 class="section-title">
+            Specialized <span class="gradient-text">Development Services</span>
+        </h2>
+        <p class="section-subtitle">
+            End-to-end software development capabilities across the full stack lifecycle.
+        </p>
+    </div>
+
+    <div class="services-grid">
+        <div class="service-card" data-aos="fade-up" data-aos-delay="100">
+            <div class="service-icon-wrap">
+                <i data-lucide="globe" style="width: 28px; height: 28px;"></i>
+            </div>
+            <h3 class="service-title">Full Stack Web Development</h3>
+            <p class="service-desc">
+                Engineering complete web architectures using Python Flask, secure session authentication, RESTful APIs, and relational MySQL schemas.
+            </p>
+        </div>
+
+        <div class="service-card" data-aos="fade-up" data-aos-delay="200">
+            <div class="service-icon-wrap">
+                <i data-lucide="layout" style="width: 28px; height: 28px;"></i>
+            </div>
+            <h3 class="service-title">Frontend & UI/UX Design</h3>
+            <p class="service-desc">
+                Crafting cinematic dark interfaces, responsive layouts, GSAP micro-animations, and glassmorphism cards optimized for all screen sizes.
+            </p>
+        </div>
+
+        <div class="service-card" data-aos="fade-up" data-aos-delay="300">
+            <div class="service-icon-wrap">
+                <i data-lucide="brain-circuit" style="width: 28px; height: 28px;"></i>
+            </div>
+            <h3 class="service-title">AI & Machine Learning</h3>
+            <p class="service-desc">
+                Building image classification models, predictive risk engines, OpenCV preprocessing, and deploying trained models via Flask microservices.
+            </p>
+        </div>
+
+        <div class="service-card" data-aos="fade-up" data-aos-delay="400">
+            <div class="service-icon-wrap">
+                <i data-lucide="database" style="width: 28px; height: 28px;"></i>
+            </div>
+            <h3 class="service-title">Database Management & Cloud</h3>
+            <p class="service-desc">
+                Designing normalized MySQL schemas, writing optimized SQLAlchemy queries, handling migrations, and configuring cloud deployments.
+            </p>
+        </div>
+    </div>
+</section>
+
+<!-- ==========================================================================
+     10. LET'S BUILD SOMETHING EXCEPTIONAL & CONTACT SECTION (Requirements 7 & 8)
+     ========================================================================== -->
+<section id="contact" class="section-wrapper" data-aos="fade-up">
+    <div class="section-header">
+        <div class="section-tag">
+            <i data-lucide="send" style="width: 14px; height: 14px;"></i>
+            <span>Get In Touch</span>
+        </div>
+        <h2 class="section-title">
+            Let's Build Something <span class="gradient-text">Exceptional</span>
+        </h2>
+        <p class="section-subtitle">
+            Whether you have an internship opportunity, a full-time role, a freelance project, or simply want to talk tech—my inbox is always open.
+        </p>
+    </div>
+
+    <div class="contact-grid">
+        <!-- Contact Information Cards & Clickable Social Media Links -->
+        <div class="contact-info-wrap" data-aos="fade-right">
+            <p class="contact-lead">
+                I am actively seeking roles where I can contribute to challenging engineering problems, create business value, and grow alongside visionary teams.
+            </p>
+
+            <!-- Clickable GitHub & LinkedIn profiles -->
+            <div style="display: flex; gap: 16px; flex-wrap: wrap; margin-bottom: 2rem;">
+                <a href="{{ profile.github_url if profile and profile.github_url else 'https://github.com/janarthanan-dev' }}" 
+                   target="_blank" 
+                   rel="noopener noreferrer" 
+                   class="brand-social-btn github" 
+                   title="Visit GitHub Profile"
+                   aria-label="Visit GitHub Profile">
+                    {{ github_icon(20) }}
+                    <span class="link-text">GitHub Profile</span>
+                </a>
+
+                <a href="{{ profile.linkedin_url if profile and profile.linkedin_url else 'https://linkedin.com/in/raja-janarthanan' }}" 
+                   target="_blank" 
+                   rel="noopener noreferrer" 
+                   class="brand-social-btn linkedin" 
+                   title="Connect on LinkedIn"
+                   aria-label="Connect on LinkedIn">
+                    {{ linkedin_icon(20) }}
+                    <span class="link-text">LinkedIn Profile</span>
+                </a>
+            </div>
+
+            <div class="contact-details-list">
+                <div class="contact-detail-item">
+                    <div class="contact-icon-box">
+                        <i data-lucide="mail"></i>
+                    </div>
+                    <div>
+                        <div class="contact-label">Direct Email</div>
+                        <a href="mailto:{{ profile.email if profile else 'janarthanan.dev@gmail.com' }}" class="contact-val">
+                            {{ profile.email if profile else 'janarthanan.dev@gmail.com' }}
+                        </a>
+                    </div>
+                </div>
+
+                <div class="contact-detail-item">
+                    <div class="contact-icon-box">
+                        <i data-lucide="map-pin"></i>
+                    </div>
+                    <div>
+                        <div class="contact-label">Location</div>
+                        <div class="contact-val">{{ profile.location if profile else 'Tamil Nadu, India' }}</div>
+                    </div>
+                </div>
+
+                <div class="contact-detail-item">
+                    <div class="contact-icon-box">
+                        <i data-lucide="phone"></i>
+                    </div>
+                    <div>
+                        <div class="contact-label">Phone</div>
+                        <a href="tel:{{ profile.phone if profile else '+919876543210' }}" class="contact-val">
+                            {{ profile.phone if profile else '+91 98765 43210' }}
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Social Circle Buttons -->
+            <div class="contact-socials-group">
+                <a href="{{ profile.github_url if profile and profile.github_url else 'https://github.com/janarthanan-dev' }}" target="_blank" rel="noopener noreferrer" class="social-circle-btn" title="GitHub Profile" aria-label="GitHub Profile">
+                    {{ github_icon(20) }}
+                </a>
+                <a href="{{ profile.linkedin_url if profile and profile.linkedin_url else 'https://linkedin.com/in/raja-janarthanan' }}" target="_blank" rel="noopener noreferrer" class="social-circle-btn" title="LinkedIn Profile" aria-label="LinkedIn Profile">
+                    {{ linkedin_icon(20) }}
+                </a>
+                <a href="mailto:{{ profile.email if profile else 'janarthanan.dev@gmail.com' }}" class="social-circle-btn" title="Email" aria-label="Email">
+                    <i data-lucide="mail"></i>
+                </a>
+                <a href="{{ profile.leetcode_url if profile and profile.leetcode_url else 'https://leetcode.com/janarthanan_cse' }}" target="_blank" rel="noopener noreferrer" class="social-circle-btn" title="LeetCode Coding Profile" aria-label="LeetCode Coding Profile">
+                    <i data-lucide="code-2" aria-hidden="true"></i>
+                </a>
+            </div>
+        </div>
+
+        <!-- Interactive AJAX Contact Form -->
+        <div class="contact-form-card" data-aos="fade-left">
+            <div id="contact-alert-success" class="form-feedback-alert success">
+                <i data-lucide="check-circle"></i>
+                <span>Thank you! Your message has been sent successfully.</span>
+            </div>
+
+            <div id="contact-alert-error" class="form-feedback-alert error">
+                <i data-lucide="alert-circle"></i>
+                <span>Please complete all fields with a valid email.</span>
+            </div>
+
+            <form id="contact-form">
+                <div class="row">
+                    <div class="col-md-6 form-group">
+                        <label for="contact_name" class="form-label">Your Name *</label>
+                        <input type="text" id="contact_name" name="name" class="form-control-custom" placeholder="John Doe" required>
+                    </div>
+
+                    <div class="col-md-6 form-group">
+                        <label for="contact_email" class="form-label">Your Email *</label>
+                        <input type="email" id="contact_email" name="email" class="form-control-custom" placeholder="john@example.com" required>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="contact_subject" class="form-label">Subject *</label>
+                    <input type="text" id="contact_subject" name="subject" class="form-control-custom" placeholder="Project Inquiry / Job Opportunity" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="contact_message" class="form-label">Message *</label>
+                    <textarea id="contact_message" name="message" class="form-control-custom" placeholder="Hello Janarthanan, I'd like to discuss..." required></textarea>
+                </div>
+
+                <button type="submit" class="btn-glow-primary w-100" style="padding: 1rem;">
+                    <i data-lucide="send" style="width: 18px; height: 18px;"></i>
+                    <span>Send Message</span>
+                </button>
+            </form>
+        </div>
+    </div>
+</section>
+
+<!-- ==========================================================================
+     MODALS
+     ========================================================================== -->
+
+<!-- 1. PROJECT DETAILS MODAL -->
+<div class="modal fade" id="projectDetailsModal" tabindex="-1" aria-labelledby="modalProjectTitle" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-lg">
+        <div class="modal-content custom-modal-content">
+            <div class="modal-header">
+                <div>
+                    <h3 class="modal-title" id="modalProjectTitle" style="font-size: 1.5rem; font-weight: 700;">Project Title</h3>
+                    <div id="modalProjectCategory" style="font-size: 0.85rem; color: var(--neon-blue); font-weight: 500;">Category</div>
+                </div>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+
+            <div class="modal-body">
+                <p id="modalProjectDescription" style="font-size: 1.05rem; line-height: 1.7; color: var(--text-primary); margin-bottom: 1.5rem;"></p>
+
+                <h5 style="font-size: 1rem; color: var(--neon-purple); margin-bottom: 0.8rem; font-weight: 600;">Technical Implementation & Architecture</h5>
+                <p id="modalProjectDetailed" style="font-size: 0.95rem; line-height: 1.7; color: var(--text-secondary); margin-bottom: 1.8rem;"></p>
+
+                <h5 style="font-size: 0.9rem; color: var(--text-muted); text-transform: uppercase; margin-bottom: 0.6rem;">Technologies Applied</h5>
+                <div id="modalProjectTech" class="project-tech-stack" style="margin-bottom: 1rem;"></div>
+            </div>
+
+            <div class="modal-footer">
+                <a id="modalProjectGithub" href="#" target="_blank" rel="noopener noreferrer" class="btn-glass btn-sm" title="View source code" aria-label="View source code">
+                    <i data-lucide="code-2" aria-hidden="true" style="width: 16px; height: 16px;"></i>
+                    <span>Source Code</span>
+                </a>
+                <a id="modalProjectLive" href="#" target="_blank" rel="noopener noreferrer" class="btn-glow-primary btn-sm">
+                    <i data-lucide="external-link" style="width: 16px; height: 16px;"></i>
+                    <span>Live Demo</span>
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- 2. CERTIFICATE PREVIEW MODAL (Requirement 4) -->
+<div class="modal fade" id="certificatePreviewModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-lg">
+        <div class="modal-content custom-modal-content">
+            <div class="modal-header">
+                <div>
+                    <h3 class="modal-title" id="certModalTitle" style="font-size: 1.3rem; font-weight: 700; color: #fff;">Certificate Preview</h3>
+                    <div id="certModalOrg" style="font-size: 0.85rem; color: var(--neon-blue); font-weight: 600;">Organization</div>
+                </div>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+
+            <div class="modal-body text-center" style="padding: 1.5rem;">
+                <div id="certModalImgWrap" style="display: none;">
+                    <img id="certModalImg" src="" alt="Certificate" class="preview-modal-img">
+                </div>
+
+                <div id="certModalIframeWrap" style="display: none;">
+                    <iframe id="certModalIframe" src="" class="preview-modal-frame" title="Certificate Document Viewer"></iframe>
+                </div>
+
+                <div style="margin-top: 1rem; text-align: left;">
+                    <div id="certModalDate" style="font-size: 0.82rem; color: var(--text-muted);"></div>
+                    <p id="certModalDesc" style="font-size: 0.9rem; color: var(--text-secondary); margin-top: 6px; line-height: 1.6;"></p>
+                </div>
+            </div>
+
+            <div class="modal-footer">
+                <a id="certModalVerifyBtn" href="#" target="_blank" rel="noopener noreferrer" class="btn-glass btn-sm" style="display: none;">
+                    <i data-lucide="external-link" style="width: 15px; height: 15px;"></i>
+                    <span>Verify Credential</span>
+                </a>
+                <a id="certModalDownloadBtn" href="#" class="btn-glow-primary btn-sm" download>
+                    <i data-lucide="download" style="width: 15px; height: 15px;"></i>
+                    <span>Download Certificate</span>
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- 3. SEMESTER MARK SHEET PREVIEW MODAL (Requirement 6) -->
+<div class="modal fade" id="marksheetPreviewModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-lg">
+        <div class="modal-content custom-modal-content">
+            <div class="modal-header">
+                <div>
+                    <h3 class="modal-title" id="marksheetModalTitle" style="font-size: 1.3rem; font-weight: 700; color: #fff;">Semester Mark Sheet</h3>
+                    <div id="marksheetModalGpa" style="font-size: 0.85rem; color: var(--neon-blue); font-weight: 600;">CGPA & SGPA</div>
+                </div>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+
+            <div class="modal-body text-center" style="padding: 1.5rem;">
+                <div id="marksheetModalImgWrap" style="display: none;">
+                    <img id="marksheetModalImg" src="" alt="Mark Sheet" class="preview-modal-img">
+                </div>
+
+                <div id="marksheetModalIframeWrap" style="display: none;">
+                    <iframe id="marksheetModalIframe" src="" class="preview-modal-frame" title="Marksheet Document Viewer"></iframe>
+                </div>
+
+                <div style="margin-top: 1rem; text-align: left;">
+                    <div id="marksheetModalYear" style="font-size: 0.82rem; color: var(--text-muted);"></div>
+                    <p id="marksheetModalDetails" style="font-size: 0.9rem; color: var(--text-secondary); margin-top: 6px; line-height: 1.6;"></p>
+                </div>
+            </div>
+
+            <div class="modal-footer">
+                <a id="marksheetModalDownloadBtn" href="#" class="btn-glow-primary btn-sm" download>
+                    <i data-lucide="download" style="width: 15px; height: 15px;"></i>
+                    <span>Download Mark Sheet</span>
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% endblock %}

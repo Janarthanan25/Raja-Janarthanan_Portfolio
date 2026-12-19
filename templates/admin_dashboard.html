@@ -1,0 +1,2282 @@
+{% from '_icons.html' import github_icon, linkedin_icon, x_icon %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dashboard | Janarthanan Portfolio</title>
+
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&family=Space+Grotesk:wght@600;700;800&family=Fira+Code:wght@400;500&display=swap" rel="stylesheet">
+
+    <!-- Bootstrap 5.3.3 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/admin.css') }}">
+
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+</head>
+<body class="admin-body">
+
+    <!-- Sidebar Navigation -->
+    <aside class="admin-sidebar">
+        <div class="sidebar-brand">
+            <i data-lucide="shield-check" style="color: var(--admin-neon-blue); width: 24px; height: 24px;"></i>
+            <span>ADMIN PORTAL</span>
+        </div>
+
+        <ul class="sidebar-nav">
+            <li>
+                <a href="#overview" class="sidebar-link active" data-tab="tab-overview">
+                    <i data-lucide="layout-dashboard"></i>
+                    <span>Overview</span>
+                </a>
+            </li>
+            <li>
+                <a href="#profile" class="sidebar-link" data-tab="tab-profile">
+                    <i data-lucide="user-cog"></i>
+                    <span>Profile Settings</span>
+                </a>
+            </li>
+            <li>
+                <a href="#projects" class="sidebar-link" data-tab="tab-projects">
+                    <i data-lucide="layers"></i>
+                    <span>Projects</span>
+                    <span class="sidebar-badge" style="background: rgba(0, 240, 255, 0.2); color: var(--admin-neon-blue);">{{ total_projects }}</span>
+                </a>
+            </li>
+            <li>
+                <a href="#skills" class="sidebar-link" data-tab="tab-skills">
+                    <i data-lucide="cpu"></i>
+                    <span>Skills</span>
+                    <span class="sidebar-badge" style="background: rgba(157, 78, 221, 0.2); color: var(--admin-neon-purple);">{{ total_skills }}</span>
+                </a>
+            </li>
+            <li>
+                <a href="#internships" class="sidebar-link" data-tab="tab-internships">
+                    <i data-lucide="briefcase"></i>
+                    <span>Internships</span>
+                    <span class="sidebar-badge" style="background: rgba(16, 185, 129, 0.2); color: #34d399;">{{ total_internships }}</span>
+                </a>
+            </li>
+            <li>
+                <a href="#certificates" class="sidebar-link" data-tab="tab-certificates">
+                    <i data-lucide="award"></i>
+                    <span>Certificates</span>
+                    <span class="sidebar-badge" style="background: rgba(245, 158, 11, 0.2); color: #fbbf24;">{{ total_certificates }}</span>
+                </a>
+            </li>
+            <li>
+                <a href="#education" class="sidebar-link" data-tab="tab-education">
+                    <i data-lucide="graduation-cap"></i>
+                    <span>Education</span>
+                    <span class="sidebar-badge" style="background: rgba(0, 240, 255, 0.2); color: var(--admin-neon-blue);">{{ total_education }}</span>
+                </a>
+            </li>
+            <li>
+                <a href="#semester-results" class="sidebar-link" data-tab="tab-semester-results">
+                    <i data-lucide="file-check"></i>
+                    <span>Semester Results</span>
+                    <span class="sidebar-badge" style="background: rgba(168, 85, 247, 0.2); color: #c084fc;">{{ total_semester_results }}</span>
+                </a>
+            </li>
+            <li>
+                <a href="#resume" class="sidebar-link" data-tab="tab-resume">
+                    <i data-lucide="file-text"></i>
+                    <span>Resume Upload</span>
+                </a>
+            </li>
+            <li>
+                <a href="#messages" class="sidebar-link" data-tab="tab-messages">
+                    <i data-lucide="inbox"></i>
+                    <span>Inbox</span>
+                    {% if unread_count and unread_count > 0 %}
+                    <span class="sidebar-badge" style="background: #ef4444; color: #fff;">{{ unread_count }}</span>
+                    {% endif %}
+                </a>
+            </li>
+            <li>
+                <a href="#settings" class="sidebar-link" data-tab="tab-settings">
+                    <i data-lucide="key-round"></i>
+                    <span>Account Settings</span>
+                </a>
+            </li>
+            <li style="margin-top: 1.5rem; padding-top: 1rem; border-top: 1px solid var(--admin-border);">
+                <a href="{{ url_for('index') }}" class="sidebar-link" target="_blank">
+                    <i data-lucide="external-link"></i>
+                    <span>Live Portfolio</span>
+                </a>
+            </li>
+            <li>
+                <a href="{{ url_for('admin_logout') }}" class="sidebar-link" style="color: var(--admin-danger);">
+                    <i data-lucide="log-out"></i>
+                    <span>Log Out</span>
+                </a>
+            </li>
+        </ul>
+
+        <div class="sidebar-footer">
+            <div style="font-size: 0.82rem; color: var(--admin-text-sub);">
+                Signed in as:
+                <strong style="color: var(--admin-neon-blue); display: block;">{{ session.get('admin_username', 'admin') }}</strong>
+            </div>
+        </div>
+    </aside>
+
+    <!-- Main Content Area -->
+    <main class="admin-main">
+        <!-- Topbar -->
+        <div class="admin-topbar">
+            <div style="display: flex; align-items: center; gap: 14px;">
+                <button id="adminSidebarToggle" class="btn-glass btn-sm d-lg-none" aria-label="Toggle admin sidebar">
+                    <i data-lucide="menu"></i>
+                </button>
+                <div class="topbar-title">
+                    <h1>Control Center</h1>
+                    <p>Live portfolio data, CRUD controllers & database administration.</p>
+                </div>
+            </div>
+
+            <div style="display: flex; align-items: center; gap: 12px; flex-wrap: wrap;">
+                <!-- DB Status Badge -->
+                <div class="admin-user-pill" style="border-color: rgba(16, 185, 129, 0.4); background: rgba(16, 185, 129, 0.08);">
+                    <span class="user-status-dot"></span>
+                    <span style="font-family: var(--font-mono); font-size: 0.85rem; color: #a7f3d0;">
+                        {{ db_info.engine }} • {{ db_info.database }}
+                    </span>
+                </div>
+
+                <div class="admin-user-pill">
+                    <i data-lucide="user" style="width: 14px; height: 14px; color: var(--admin-neon-blue);"></i>
+                    <span>{{ session.get('admin_username', 'admin') }}</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Flash Messages -->
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, message in messages %}
+                    <div class="admin-alert admin-alert-{{ 'success' if category == 'success' else 'error' }}">
+                        <i data-lucide="{{ 'check-circle' if category == 'success' else 'alert-circle' }}" style="width: 20px; height: 20px; flex-shrink: 0;"></i>
+                        <span>{{ message }}</span>
+                    </div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+
+        <!-- ===================================================================
+             TAB 1: OVERVIEW & LIVE STATISTICS
+             =================================================================== -->
+        <div id="tab-overview" class="admin-tab-content">
+            <!-- Metrics Cards -->
+            <div class="admin-stats-grid">
+                <div class="admin-stat-card">
+                    <div class="stat-icon-wrap stat-icon-blue">
+                        <i data-lucide="layers"></i>
+                    </div>
+                    <div class="stat-data">
+                        <div class="stat-val">{{ total_projects }}</div>
+                        <div class="stat-title">Active Projects ({{ featured_projects_count }} Featured)</div>
+                    </div>
+                </div>
+
+                <div class="admin-stat-card">
+                    <div class="stat-icon-wrap stat-icon-purple">
+                        <i data-lucide="cpu"></i>
+                    </div>
+                    <div class="stat-data">
+                        <div class="stat-val">{{ total_skills }}</div>
+                        <div class="stat-title">Technical Skills</div>
+                    </div>
+                </div>
+
+                <div class="admin-stat-card">
+                    <div class="stat-icon-wrap stat-icon-green">
+                        <i data-lucide="graduation-cap"></i>
+                    </div>
+                    <div class="stat-data">
+                        <div class="stat-val">{{ total_education }}</div>
+                        <div class="stat-title">Education Milestones</div>
+                    </div>
+                </div>
+
+                <div class="admin-stat-card">
+                    <div class="stat-icon-wrap" style="background: rgba(16, 185, 129, 0.15); color: #10b981; border: 1px solid rgba(16, 185, 129, 0.3);">
+                        <i data-lucide="briefcase"></i>
+                    </div>
+                    <div class="stat-data">
+                        <div class="stat-val">{{ total_internships }}</div>
+                        <div class="stat-title">Internship Experiences</div>
+                    </div>
+                </div>
+
+                <div class="admin-stat-card">
+                    <div class="stat-icon-wrap" style="background: rgba(245, 158, 11, 0.15); color: #f59e0b; border: 1px solid rgba(245, 158, 11, 0.3);">
+                        <i data-lucide="award"></i>
+                    </div>
+                    <div class="stat-data">
+                        <div class="stat-val">{{ total_certificates }}</div>
+                        <div class="stat-title">Uploaded Certificates</div>
+                    </div>
+                </div>
+
+                <div class="admin-stat-card">
+                    <div class="stat-icon-wrap" style="background: rgba(168, 85, 247, 0.15); color: #a855f7; border: 1px solid rgba(168, 85, 247, 0.3);">
+                        <i data-lucide="file-check"></i>
+                    </div>
+                    <div class="stat-data">
+                        <div class="stat-val">{{ total_semester_results }}</div>
+                        <div class="stat-title">Semester Mark Sheets (Sem 3-8)</div>
+                    </div>
+                </div>
+
+                <div class="admin-stat-card">
+                    <div class="stat-icon-wrap" style="background: rgba(239, 68, 68, 0.15); color: #ef4444; border: 1px solid rgba(239, 68, 68, 0.3);">
+                        <i data-lucide="inbox"></i>
+                    </div>
+                    <div class="stat-data">
+                        <div class="stat-val">{{ total_messages }}</div>
+                        <div class="stat-title">Messages ({{ unread_count }} Unread)</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Database & Server Diagnostics Card -->
+            <div class="admin-card-section" style="border-color: rgba(0, 240, 255, 0.3);">
+                <div class="card-section-header">
+                    <div style="display: flex; align-items: center; gap: 10px;">
+                        <i data-lucide="database" style="color: var(--admin-neon-blue);"></i>
+                        <h2 class="card-section-title">Database Liveness & Configuration</h2>
+                    </div>
+                    <span class="status-indicator">
+                        <span class="status-dot"></span>
+                        <span>{{ db_info.status }}</span>
+                    </span>
+                </div>
+                <div class="row g-3">
+                    <div class="col-md-3">
+                        <small style="color: var(--admin-text-sub); display: block;">Database Engine</small>
+                        <strong style="color: var(--admin-neon-blue); font-family: var(--font-mono);">{{ db_info.engine }}</strong>
+                    </div>
+                    <div class="col-md-3">
+                        <small style="color: var(--admin-text-sub); display: block;">Target Database</small>
+                        <strong style="color: var(--admin-text-main); font-family: var(--font-mono);">{{ db_info.database }}</strong>
+                    </div>
+                    <div class="col-md-3">
+                        <small style="color: var(--admin-text-sub); display: block;">Host Endpoint</small>
+                        <strong style="color: var(--admin-text-main); font-family: var(--font-mono);">{{ db_info.host }}</strong>
+                    </div>
+                    <div class="col-md-3">
+                        <small style="color: var(--admin-text-sub); display: block;">User Account</small>
+                        <strong style="color: var(--admin-text-main); font-family: var(--font-mono);">{{ db_info.user }}</strong>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Recent Messages Preview -->
+            <div class="admin-card-section">
+                <div class="card-section-header">
+                    <h2 class="card-section-title">Recent Inquiries</h2>
+                    <button class="btn-glass btn-sm" onclick="document.querySelector('[data-tab=\'tab-messages\']').click();">
+                        <span>Open Inbox</span>
+                        <i data-lucide="arrow-right" style="width: 14px; height: 14px;"></i>
+                    </button>
+                </div>
+
+                {% if recent_messages and recent_messages|length > 0 %}
+                <div class="table-responsive">
+                    <table class="custom-table">
+                        <thead>
+                            <tr>
+                                <th>Status</th>
+                                <th>Sender</th>
+                                <th>Email</th>
+                                <th>Subject</th>
+                                <th>Received</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for msg in recent_messages %}
+                            <tr>
+                                <td>
+                                    <span class="{{ 'badge-unread' if not msg.is_read else 'badge-read' }}">
+                                        {{ 'Unread' if not msg.is_read else 'Read' }}
+                                    </span>
+                                </td>
+                                <td><strong>{{ msg.name }}</strong></td>
+                                <td><a href="mailto:{{ msg.email }}" style="color: var(--admin-neon-blue);">{{ msg.email }}</a></td>
+                                <td>{{ msg.subject }}</td>
+                                <td style="font-family: var(--font-mono); font-size: 0.85rem; color: var(--admin-text-sub);">
+                                    {{ msg.created_at.strftime('%Y-%m-%d %H:%M') if msg.created_at else '' }}
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% else %}
+                <p style="color: var(--admin-text-sub); text-align: center; padding: 2rem 0;">
+                    No inquiries received yet. Submissions from the public contact form will appear here in real-time.
+                </p>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- ===================================================================
+             TAB: PROFILE & PORTFOLIO SETTINGS
+             =================================================================== -->
+        <div id="tab-profile" class="admin-tab-content" style="display: none;">
+            <!-- Header & Action Bar -->
+            <div class="admin-card-section" style="margin-bottom: 2rem;">
+                <div class="card-section-header" style="flex-wrap: wrap; gap: 1rem;">
+                    <div>
+                        <h2 class="card-section-title" style="display: flex; align-items: center; gap: 10px;">
+                            <i data-lucide="user-check" style="color: var(--admin-neon-blue); width: 24px; height: 24px;"></i>
+                            <span>Profile & Portfolio Settings</span>
+                        </h2>
+                        <span style="font-size: 0.88rem; color: var(--admin-text-sub);">
+                            Customize your personal brand, college background, bio, career objective, certifications, and uploaded assets in MySQL without modifying code.
+                        </span>
+                    </div>
+
+                    <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">
+                        <button type="button" id="btnToggleEditProfile" class="btn-glow-primary btn-sm">
+                            <i data-lucide="edit-3" style="width: 16px; height: 16px;"></i>
+                            <span>Edit Profile</span>
+                        </button>
+
+                        <button type="submit" form="profileSettingsForm" id="btnSaveProfileTop" class="btn-glow-primary btn-sm" style="display: none; background: linear-gradient(135deg, #10b981, #059669);">
+                            <i data-lucide="check-circle" style="width: 16px; height: 16px;"></i>
+                            <span>Save Changes</span>
+                        </button>
+
+                        <button type="button" id="btnCancelEditProfileTop" class="btn-glass btn-sm" style="display: none;">
+                            <i data-lucide="x" style="width: 16px; height: 16px;"></i>
+                            <span>Cancel</span>
+                        </button>
+
+                        <a href="{{ url_for('index') }}" target="_blank" class="btn-glass btn-sm">
+                            <i data-lucide="external-link" style="width: 16px; height: 16px;"></i>
+                            <span>View Live Website</span>
+                        </a>
+                    </div>
+                </div>
+
+                <div class="settings-security-badge" style="margin-top: 1rem; margin-bottom: 0;">
+                    <i data-lucide="shield-check" style="width: 16px; height: 16px;"></i>
+                    <span>Synchronized with MySQL (<code>portfolio_db.profile</code>) &bull; Updates reflect instantly on public portfolio.</span>
+                </div>
+            </div>
+
+            <!-- Profile Settings Form -->
+            <form id="profileSettingsForm" action="{{ url_for('admin_update_profile') }}" method="POST" enctype="multipart/form-data">
+                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 1.8rem; margin-bottom: 2rem;">
+
+                    <!-- SECTION 1: Personal Brand & Identity -->
+                    <div class="admin-card-section" style="margin-bottom: 0;">
+                        <h3 style="font-size: 1.15rem; font-weight: 700; color: #fff; margin-bottom: 1.2rem; display: flex; align-items: center; gap: 10px;">
+                            <i data-lucide="user" style="color: var(--admin-neon-blue); width: 20px; height: 20px;"></i>
+                            <span>1. Personal Brand & Identity</span>
+                        </h3>
+
+                        <div class="form-group mb-3">
+                            <label class="form-label">Full Name <span style="color: var(--admin-danger); font-size: 0.8rem;">(Displayed across portfolio)</span></label>
+                            <input type="text" name="full_name" class="form-control profile-field" value="{{ profile.full_name if profile else 'RAJA JANARTHANAN A' }}" required readonly>
+                        </div>
+
+                        <div class="form-group mb-3">
+                            <label class="form-label">Job Role / Headline <span style="color: var(--admin-neon-blue); font-size: 0.8rem;">(Hero & Subtitles)</span></label>
+                            <input type="text" name="headline" class="form-control profile-field" value="{{ profile.headline if profile else 'CSE Student | Aspiring Full Stack Developer' }}" required readonly>
+                        </div>
+
+                        <div class="form-group mb-3">
+                            <label class="form-label">Core Engineering Strengths <span style="color: var(--admin-text-sub); font-size: 0.8rem;">(Comma separated)</span></label>
+                            <input type="text" name="strengths" class="form-control profile-field" value="{{ profile.strengths if profile and profile.strengths else 'Full Stack Architecture, Machine Learning, Fast Learner, Clean Code Practices, Problem Solving' }}" readonly>
+                        </div>
+
+                        <div class="row g-2">
+                            <div class="col-sm-6 mb-3">
+                                <label class="form-label">Email Address</label>
+                                <input type="email" name="email" class="form-control profile-field" value="{{ profile.email if profile else 'janarthanan.dev@gmail.com' }}" required readonly>
+                            </div>
+                            <div class="col-sm-6 mb-3">
+                                <label class="form-label">Phone Number</label>
+                                <input type="text" name="phone" class="form-control profile-field" value="{{ profile.phone if profile and profile.phone else '+91 98765 43210' }}" readonly>
+                            </div>
+                        </div>
+
+                        <div class="form-group mb-0">
+                            <label class="form-label">Location</label>
+                            <input type="text" name="location" class="form-control profile-field" value="{{ profile.location if profile and profile.location else 'Tamil Nadu, India' }}" readonly>
+                        </div>
+                    </div>
+
+                    <!-- SECTION 2: Academic & College Background -->
+                    <div class="admin-card-section" style="margin-bottom: 0;">
+                        <h3 style="font-size: 1.15rem; font-weight: 700; color: #fff; margin-bottom: 1.2rem; display: flex; align-items: center; gap: 10px;">
+                            <i data-lucide="graduation-cap" style="color: var(--admin-neon-purple); width: 20px; height: 20px;"></i>
+                            <span>2. Academic & College Credentials</span>
+                        </h3>
+
+                        <div class="form-group mb-3">
+                            <label class="form-label">College / University Name</label>
+                            <input type="text" name="college_name" class="form-control profile-field" value="{{ profile.college_name if profile and profile.college_name else 'Anna University Affiliated Engineering College' }}" readonly>
+                        </div>
+
+                        <div class="form-group mb-3">
+                            <label class="form-label">Degree & Department</label>
+                            <input type="text" name="degree_department" class="form-control profile-field" value="{{ profile.degree_department if profile and profile.degree_department else 'Bachelor of Engineering (B.E.) in Computer Science and Engineering' }}" readonly>
+                        </div>
+
+                        <div class="row g-2">
+                            <div class="col-sm-6 mb-3">
+                                <label class="form-label">Academic Year</label>
+                                <input type="text" name="academic_year" class="form-control profile-field" value="{{ profile.academic_year if profile and profile.academic_year else '2022 - 2026' }}" placeholder="e.g. 2022 - 2026" readonly>
+                            </div>
+                            <div class="col-sm-6 mb-3">
+                                <label class="form-label">CGPA / Grade</label>
+                                <input type="text" name="cgpa" class="form-control profile-field" value="{{ profile.cgpa if profile and profile.cgpa else '8.5+' }}" placeholder="e.g. 8.5+ CGPA" readonly>
+                            </div>
+                        </div>
+
+                        <div class="p-3" style="background: rgba(157, 78, 221, 0.08); border: 1px solid rgba(157, 78, 221, 0.2); border-radius: 12px; margin-top: 0.5rem;">
+                            <div style="font-size: 0.85rem; color: #d8b4fe; display: flex; align-items: center; gap: 8px;">
+                                <i data-lucide="info" style="width: 16px; height: 16px;"></i>
+                                <span>Saving automatically synchronizes your primary milestone in the public Education timeline.</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- SECTION 3: Bio & Career Objective -->
+                    <div class="admin-card-section" style="margin-bottom: 0;">
+                        <h3 style="font-size: 1.15rem; font-weight: 700; color: #fff; margin-bottom: 1.2rem; display: flex; align-items: center; gap: 10px;">
+                            <i data-lucide="file-text" style="color: var(--admin-neon-blue); width: 20px; height: 20px;"></i>
+                            <span>3. About Me & Career Objective</span>
+                        </h3>
+
+                        <div class="form-group mb-3">
+                            <label class="form-label">About Me / Bio</label>
+                            <textarea name="bio" rows="4" class="form-control profile-field" style="resize: vertical;" readonly>{{ profile.bio if profile and profile.bio else 'Passionate Computer Science and Engineering student dedicated to building robust, scalable web architectures and intelligent AI-driven applications.' }}</textarea>
+                        </div>
+
+                        <div class="form-group mb-0">
+                            <label class="form-label">Career Objective</label>
+                            <textarea name="career_objective" rows="3" class="form-control profile-field" style="resize: vertical;" readonly>{{ profile.career_objective if profile and profile.career_objective else 'To engineer high-performance software solutions, bridge complex backend architectures with sleek user experiences, and continuously innovate in full stack web development and AI.' }}</textarea>
+                        </div>
+
+                        <div style="display: grid; gap: 1rem; margin-top: 1.5rem;">
+                            {% set highlight_cards = [
+                                ('ai-ml-focus', 'AI & ML Focus', profile.ai_ml_focus_title if profile and profile.ai_ml_focus_title else 'AI & ML Focus', profile.ai_ml_focus_description if profile and profile.ai_ml_focus_description else 'Convolutional models, predictive analytics & Grad-CAM.'),
+                                ('backend-precision', 'Backend Precision', profile.backend_precision_title if profile and profile.backend_precision_title else 'Backend Precision', profile.backend_precision_description if profile and profile.backend_precision_description else 'REST APIs, MySQL relational schemas, and SQLAlchemy ORM.')
+                            ] %}
+                            {% for card_id, fallback_title, title_value, description_value in highlight_cards %}
+                            <div class="admin-card-section" data-profile-highlight="{{ card_id }}" data-update-url="{{ url_for('admin_update_profile_highlight', card_id=card_id) }}" style="margin: 0; padding: 1rem;">
+                                <div style="display: flex; justify-content: space-between; align-items: flex-start; gap: 1rem;">
+                                    <div>
+                                        <h4 class="admin-highlight-title" style="font-size: 1rem; margin: 0 0 0.35rem; color: #fff;">{{ title_value }}</h4>
+                                        <p class="admin-highlight-description" style="font-size: 0.88rem; color: var(--admin-text-sub); margin: 0;">{{ description_value }}</p>
+                                    </div>
+                                    <button type="button" class="btn-glass btn-sm btn-edit-highlight" aria-label="Edit {{ fallback_title }}">
+                                        <i data-lucide="edit-3" style="width: 14px; height: 14px;"></i>
+                                        <span>Edit</span>
+                                    </button>
+                                </div>
+                                <div class="admin-highlight-editor" hidden style="margin-top: 1rem;">
+                                    <div class="form-group mb-3">
+                                        <label class="form-label" for="{{ card_id }}-title">Card title</label>
+                                        <input id="{{ card_id }}-title" class="form-control admin-highlight-title-input" type="text" maxlength="120" value="{{ title_value }}" required>
+                                    </div>
+                                    <div class="form-group mb-3">
+                                        <label class="form-label" for="{{ card_id }}-description">Card description</label>
+                                        <textarea id="{{ card_id }}-description" class="form-control admin-highlight-description-input" rows="3" maxlength="2000" required>{{ description_value }}</textarea>
+                                    </div>
+                                    <div style="display: flex; align-items: center; gap: 0.65rem; flex-wrap: wrap;">
+                                        <button type="button" class="btn-glow-primary btn-sm btn-save-highlight">
+                                            <i data-lucide="save" style="width: 14px; height: 14px;"></i>
+                                            <span>Save</span>
+                                        </button>
+                                        <button type="button" class="btn-glass btn-sm btn-cancel-highlight">
+                                            <i data-lucide="x" style="width: 14px; height: 14px;"></i>
+                                            <span>Cancel</span>
+                                        </button>
+                                        <span class="admin-highlight-status" role="status" aria-live="polite"></span>
+                                    </div>
+                                </div>
+                            </div>
+                            {% endfor %}
+                        </div>
+                    </div>
+
+                    <!-- SECTION 4: Certifications & Internships -->
+                    <div class="admin-card-section" style="margin-bottom: 0;">
+                        <h3 style="font-size: 1.15rem; font-weight: 700; color: #fff; margin-bottom: 1.2rem; display: flex; align-items: center; gap: 10px;">
+                            <i data-lucide="award" style="color: var(--admin-neon-purple); width: 20px; height: 20px;"></i>
+                            <span>4. Certifications & Internships</span>
+                        </h3>
+
+                        <div class="form-group mb-3">
+                            <label class="form-label">Certifications <span style="font-size: 0.8rem; color: var(--admin-text-sub);">(Degrees, Online Courses, Badges)</span></label>
+                            <textarea name="certifications" rows="3" class="form-control profile-field" style="resize: vertical;" placeholder="e.g. Google Cloud Certified, Deep Learning Specialization, Python Institute Certified" readonly>{{ profile.certifications if profile and profile.certifications else 'Google Cloud Digital Leader, Deep Learning Specialization (Coursera), Certified Python Developer' }}</textarea>
+                        </div>
+
+                        <div class="form-group mb-0">
+                            <label class="form-label">Internship Details <span style="font-size: 0.8rem; color: var(--admin-text-sub);">(Roles, Companies & Experience)</span></label>
+                            <textarea name="internship_details" rows="3" class="form-control profile-field" style="resize: vertical;" placeholder="e.g. Full Stack Intern at Tech Corp - Built REST APIs with Python Flask" readonly>{{ profile.internship_details if profile and profile.internship_details else 'Web Development Intern - Engineered scalable REST APIs and responsive UI dashboards.' }}</textarea>
+                        </div>
+                    </div>
+
+                    <!-- SECTION 5: Social Media Profiles -->
+                    <div class="admin-card-section" style="margin-bottom: 0;">
+                        <h3 style="font-size: 1.15rem; font-weight: 700; color: #fff; margin-bottom: 1.2rem; display: flex; align-items: center; gap: 10px;">
+                            <i data-lucide="share-2" style="color: var(--admin-neon-blue); width: 20px; height: 20px;"></i>
+                            <span>5. Social Media & Coding Profiles</span>
+                        </h3>
+
+                        <div class="form-group mb-3">
+                            <label class="form-label">
+                                {{ github_icon(14) }} GitHub URL
+                            </label>
+                            <input type="url" name="github_url" class="form-control profile-field" value="{{ profile.github_url if profile and profile.github_url else 'https://github.com/janarthanan' }}" placeholder="https://github.com/username" readonly>
+                        </div>
+
+                        <div class="form-group mb-3">
+                            <label class="form-label">
+                                {{ linkedin_icon(14) }} LinkedIn URL
+                            </label>
+                            <input type="url" name="linkedin_url" class="form-control profile-field" value="{{ profile.linkedin_url if profile and profile.linkedin_url else 'https://linkedin.com/in/janarthanan' }}" placeholder="https://linkedin.com/in/username" readonly>
+                        </div>
+
+                        <div class="form-group mb-3">
+                            <label class="form-label">
+                                {{ x_icon(14) }} Twitter / X Profile
+                            </label>
+                            <input type="url" name="twitter_url" class="form-control profile-field" value="{{ profile.twitter_url if profile and profile.twitter_url else '' }}" placeholder="https://twitter.com/username" readonly>
+                        </div>
+
+                        <div class="form-group mb-0">
+                            <label class="form-label">
+                                <i data-lucide="code" style="width: 14px; height: 14px; margin-right: 4px;"></i> LeetCode / Coding Profile
+                            </label>
+                            <input type="url" name="leetcode_url" class="form-control profile-field" value="{{ profile.leetcode_url if profile and profile.leetcode_url else '' }}" placeholder="https://leetcode.com/username" readonly>
+                        </div>
+                    </div>
+
+                    <!-- SECTION 6: Media, Profile Photo & Resume Upload -->
+                    <div class="admin-card-section" style="margin-bottom: 0;">
+                        <h3 style="font-size: 1.15rem; font-weight: 700; color: #fff; margin-bottom: 1.2rem; display: flex; align-items: center; gap: 10px;">
+                            <i data-lucide="image" style="color: var(--admin-neon-purple); width: 20px; height: 20px;"></i>
+                            <span>6. Profile Photo & Resume PDF</span>
+                        </h3>
+
+                        <!-- Profile Photo Area -->
+                        <div style="display: flex; align-items: center; gap: 1.2rem; margin-bottom: 1.5rem; padding: 1rem; background: rgba(255, 255, 255, 0.03); border: 1px solid var(--admin-border); border-radius: 14px;">
+                            <div style="width: 76px; height: 76px; border-radius: 50%; border: 2px solid var(--admin-neon-blue); overflow: hidden; display: flex; align-items: center; justify-content: center; background: rgba(0, 240, 255, 0.1); flex-shrink: 0; box-shadow: 0 0 15px rgba(0, 240, 255, 0.25);">
+                                <img id="profilePhotoPreview" src="{{ profile.profile_image if profile and profile.profile_image else url_for('static', filename='images/profile.jpg') }}" alt="Profile Photo" style="width: 100%; height: 100%; object-fit: cover;" onerror="this.onerror=null; this.src='data:image/svg+xml,<svg xmlns=\'http://www.w3.org/2000/svg\' viewBox=\'0 0 24 24\' fill=\'%2300f0ff\'><circle cx=\'12\' cy=\'8\' r=\'4\'/><path d=\'M20 21a8 8 0 1 0-16 0\'/></svg>'">
+                            </div>
+                            <div style="flex-grow: 1;">
+                                <label class="form-label mb-1" style="font-size: 0.9rem;">Upload New Photo</label>
+                                <input type="file" name="profile_photo" id="profilePhotoInput" class="form-control form-control-sm profile-field" accept="image/png, image/jpeg, image/jpg, image/webp" disabled>
+                                <span style="font-size: 0.75rem; color: var(--admin-text-sub); display: block; margin-top: 4px;">Supports PNG, JPG, JPEG, WEBP</span>
+                            </div>
+                        </div>
+
+                        <!-- Resume PDF Area -->
+                        <div style="padding: 1rem; background: rgba(255, 255, 255, 0.03); border: 1px solid var(--admin-border); border-radius: 14px;">
+                            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.8rem;">
+                                <label class="form-label mb-0" style="display: flex; align-items: center; gap: 6px;">
+                                    <i data-lucide="file" style="width: 16px; height: 16px; color: var(--admin-neon-blue);"></i>
+                                    <span>Resume Document (PDF)</span>
+                                </label>
+                                {% if profile and profile.resume_url %}
+                                <a href="{{ profile.resume_url }}" target="_blank" class="badge-read" style="text-decoration: none; display: inline-flex; align-items: center; gap: 4px; color: var(--admin-neon-blue);">
+                                    <i data-lucide="external-link" style="width: 12px; height: 12px;"></i> View Current
+                                </a>
+                                {% endif %}
+                            </div>
+
+                            <input type="file" name="resume_file" id="resumeFileInput" class="form-control form-control-sm profile-field" accept="application/pdf" disabled>
+                            <span style="font-size: 0.75rem; color: var(--admin-text-sub); display: block; margin-top: 4px;">
+                                Uploading replaces the live resume available for recruiters to download.
+                            </span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- SECTION 7: Quick Jump to Skills & Projects -->
+                <div class="admin-card-section" style="margin-bottom: 2rem;">
+                    <h3 style="font-size: 1.15rem; font-weight: 700; color: #fff; margin-bottom: 1.2rem; display: flex; align-items: center; gap: 10px;">
+                        <i data-lucide="layers" style="color: var(--admin-neon-blue); width: 20px; height: 20px;"></i>
+                        <span>7. Technical Skills & Project Showcase Hub</span>
+                    </h3>
+
+                    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 1.2rem;">
+                        <div style="padding: 1.5rem; background: rgba(14, 20, 36, 0.6); border: 1px solid var(--admin-border); border-radius: 14px; display: flex; justify-content: space-between; align-items: center;">
+                            <div>
+                                <div style="font-size: 0.8rem; color: var(--admin-text-sub); text-transform: uppercase;">Technical Skills</div>
+                                <div style="font-size: 1.6rem; font-weight: 800; color: var(--admin-neon-purple); margin: 4px 0;">{{ total_skills }} Skills</div>
+                                <div style="font-size: 0.85rem; color: var(--admin-text-sub);">Python, Java, Flask, MySQL, ML & more</div>
+                            </div>
+                            <button type="button" class="btn-glass btn-sm" onclick="document.querySelector('.sidebar-link[data-tab=\'tab-skills\']').click();">
+                                <span>Manage Skills</span>
+                                <i data-lucide="arrow-right" style="width: 14px; height: 14px;"></i>
+                            </button>
+                        </div>
+
+                        <div style="padding: 1.5rem; background: rgba(14, 20, 36, 0.6); border: 1px solid var(--admin-border); border-radius: 14px; display: flex; justify-content: space-between; align-items: center;">
+                            <div>
+                                <div style="font-size: 0.8rem; color: var(--admin-text-sub); text-transform: uppercase;">Portfolio Projects</div>
+                                <div style="font-size: 1.6rem; font-weight: 800; color: var(--admin-neon-blue); margin: 4px 0;">{{ total_projects }} Projects</div>
+                                <div style="font-size: 0.85rem; color: var(--admin-text-sub);">Bone Fracture AI, Disease Predictor & more</div>
+                            </div>
+                            <button type="button" class="btn-glass btn-sm" onclick="document.querySelector('.sidebar-link[data-tab=\'tab-projects\']').click();">
+                                <span>Manage Projects</span>
+                                <i data-lucide="arrow-right" style="width: 14px; height: 14px;"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Bottom Action Controls -->
+                <div class="admin-card-section" style="padding: 1.5rem 2rem; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem;">
+                    <div style="font-size: 0.88rem; color: var(--admin-text-sub); display: flex; align-items: center; gap: 8px;">
+                        <i data-lucide="database" style="color: var(--admin-neon-blue); width: 18px; height: 18px;"></i>
+                        <span>Changes are stored permanently in MySQL <code>portfolio_db</code>.</span>
+                    </div>
+
+                    <div style="display: flex; align-items: center; gap: 12px;">
+                        <button type="button" id="btnCancelEditProfileBottom" class="btn-glass" style="display: none;">
+                            <i data-lucide="x" style="width: 16px; height: 16px;"></i>
+                            <span>Cancel</span>
+                        </button>
+
+                        <button type="submit" id="btnSaveProfileBottom" class="btn-glow-primary" style="display: none; background: linear-gradient(135deg, #10b981, #059669);">
+                            <i data-lucide="save" style="width: 16px; height: 16px;"></i>
+                            <span>Save Profile & Portfolio Settings</span>
+                        </button>
+                    </div>
+                </div>
+            </form>
+        </div>
+
+        <!-- ===================================================================
+             TAB 2: PROJECTS MANAGEMENT (CRUD)
+             =================================================================== -->
+        <div id="tab-projects" class="admin-tab-content" style="display: none;">
+            <div class="admin-card-section">
+                <div class="card-section-header">
+                    <div>
+                        <h2 class="card-section-title">Projects Showcase Management</h2>
+                        <span style="font-size: 0.85rem; color: var(--admin-text-sub);">Create, update, or remove portfolio projects.</span>
+                    </div>
+                    <button class="btn-glow-primary btn-sm" data-bs-toggle="modal" data-bs-target="#addProjectModal">
+                        <i data-lucide="plus" style="width: 16px; height: 16px;"></i>
+                        <span>Add New Project</span>
+                    </button>
+                </div>
+
+                <div class="table-responsive">
+                    <table class="custom-table">
+                        <thead>
+                            <tr>
+                                <th>Order</th>
+                                <th>Title</th>
+                                <th>Category / Subtitle</th>
+                                <th>Technologies</th>
+                                <th>Featured</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for proj in projects_list %}
+                            <tr>
+                                <td style="font-family: var(--font-mono); color: var(--admin-neon-blue);">#{{ proj.display_order }}</td>
+                                <td>
+                                    <strong>{{ proj.title }}</strong>
+                                    <div style="font-size: 0.8rem; color: var(--admin-text-sub); font-family: var(--font-mono);">slug: /{{ proj.slug }}</div>
+                                </td>
+                                <td style="font-size: 0.85rem; color: var(--admin-text-sub); max-width: 220px;">{{ proj.subtitle or 'Engineering Project' }}</td>
+                                <td>
+                                    <div style="display: flex; flex-wrap: wrap; gap: 4px; max-width: 240px;">
+                                        {% for t in proj.get_tech_list()[:3] %}
+                                            <span style="background: rgba(255, 255, 255, 0.05); border: 1px solid var(--admin-border); font-size: 0.72rem; padding: 2px 6px; border-radius: 4px;">{{ t }}</span>
+                                        {% endfor %}
+                                    </div>
+                                </td>
+                                <td>
+                                    <span style="display: inline-block; padding: 3px 10px; border-radius: 12px; font-size: 0.75rem; font-weight: 600; background: {{ 'rgba(16, 185, 129, 0.15); color: #a7f3d0;' if proj.is_featured else 'rgba(255, 255, 255, 0.05); color: var(--admin-text-sub);' }}">
+                                        {{ 'Featured' if proj.is_featured else 'Standard' }}
+                                    </span>
+                                </td>
+                                <td>
+                                    <div style="display: flex; gap: 8px;">
+                                        <button class="btn-glass btn-sm btn-edit-project"
+                                                data-id="{{ proj.id }}"
+                                                data-title="{{ proj.title }}"
+                                                data-subtitle="{{ proj.subtitle or '' }}"
+                                                data-desc="{{ proj.description }}"
+                                                data-detailed="{{ proj.detailed_content or '' }}"
+                                                data-tech="{{ proj.technologies }}"
+                                                data-image="{{ proj.image_url or '' }}"
+                                                data-github="{{ proj.github_url or '' }}"
+                                                data-live="{{ proj.live_demo_url or '' }}"
+                                                data-featured="{{ '1' if proj.is_featured else '0' }}"
+                                                data-order="{{ proj.display_order }}"
+                                                title="Edit Project">
+                                            <i data-lucide="edit-3" style="width: 14px; height: 14px;"></i>
+                                        </button>
+                                        <form action="{{ url_for('admin_delete_project', project_id=proj.id) }}" method="POST" onsubmit="return confirm('Delete project: {{ proj.title }}?');">
+                                            <button type="submit" class="btn-glass btn-sm" style="color: var(--admin-danger);" title="Delete Project">
+                                                <i data-lucide="trash-2" style="width: 14px; height: 14px;"></i>
+                                            </button>
+                                        </form>
+                                    </div>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- ===================================================================
+             TAB 3: SKILLS MANAGEMENT (CRUD)
+             =================================================================== -->
+        <div id="tab-skills" class="admin-tab-content" style="display: none;">
+            <div class="admin-card-section">
+                <div class="card-section-header">
+                    <div>
+                        <h2 class="card-section-title">Technical Skills Management</h2>
+                        <span style="font-size: 0.85rem; color: var(--admin-text-sub);">Manage proficiencies and skill groupings.</span>
+                    </div>
+                    <button class="btn-glow-primary btn-sm" data-bs-toggle="modal" data-bs-target="#addSkillModal">
+                        <i data-lucide="plus" style="width: 16px; height: 16px;"></i>
+                        <span>Add New Skill</span>
+                    </button>
+                </div>
+
+                <div class="table-responsive">
+                    <table class="custom-table">
+                        <thead>
+                            <tr>
+                                <th>Skill Name</th>
+                                <th>Category</th>
+                                <th>Proficiency</th>
+                                <th>Icon</th>
+                                <th>Order</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for skill in skills_list %}
+                            <tr>
+                                <td><strong>{{ skill.name }}</strong></td>
+                                <td>
+                                    <span style="background: rgba(157, 78, 221, 0.15); color: var(--admin-neon-purple); border: 1px solid rgba(157, 78, 221, 0.3); padding: 3px 10px; border-radius: 12px; font-size: 0.78rem;">
+                                        {{ skill.category }}
+                                    </span>
+                                </td>
+                                <td style="width: 220px;">
+                                    <div style="display: flex; align-items: center; gap: 10px;">
+                                        <div class="skill-bar-track" style="flex-grow: 1; height: 6px;">
+                                            <div class="skill-bar-fill" style="width: {{ skill.proficiency }}%;"></div>
+                                        </div>
+                                        <span style="font-family: var(--font-mono); font-size: 0.85rem; color: var(--admin-neon-blue);">{{ skill.proficiency }}%</span>
+                                    </div>
+                                </td>
+                                <td><code style="color: var(--admin-neon-blue);">{{ skill.icon_class or 'code' }}</code></td>
+                                <td style="font-family: var(--font-mono);">#{{ skill.display_order }}</td>
+                                <td>
+                                    <div style="display: flex; gap: 8px;">
+                                        <button class="btn-glass btn-sm btn-edit-skill"
+                                                data-id="{{ skill.id }}"
+                                                data-name="{{ skill.name }}"
+                                                data-category="{{ skill.category }}"
+                                                data-proficiency="{{ skill.proficiency }}"
+                                                data-icon="{{ skill.icon_class or 'code' }}"
+                                                data-order="{{ skill.display_order }}"
+                                                title="Edit Skill">
+                                            <i data-lucide="edit-3" style="width: 14px; height: 14px;"></i>
+                                        </button>
+                                        <form action="{{ url_for('admin_delete_skill', skill_id=skill.id) }}" method="POST" onsubmit="return confirm('Delete skill: {{ skill.name }}?');">
+                                            <button type="submit" class="btn-glass btn-sm" style="color: var(--admin-danger);" title="Delete Skill">
+                                                <i data-lucide="trash-2" style="width: 14px; height: 14px;"></i>
+                                            </button>
+                                        </form>
+                                    </div>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- ===================================================================
+             TAB 4: EDUCATION MANAGEMENT (CRUD)
+             =================================================================== -->
+        <div id="tab-education" class="admin-tab-content" style="display: none;">
+            <div class="admin-card-section">
+                <div class="card-section-header">
+                    <div>
+                        <h2 class="card-section-title">Academic Qualifications (College, Diploma, School)</h2>
+                        <span style="font-size: 0.85rem; color: var(--admin-text-sub);">Education timeline and milestones across College, Diploma, and High School.</span>
+                    </div>
+                    <button class="btn-glow-primary btn-sm" data-bs-toggle="modal" data-bs-target="#addEducationModal">
+                        <i data-lucide="plus" style="width: 16px; height: 16px;"></i>
+                        <span>Add Education</span>
+                    </button>
+                </div>
+
+                <div class="table-responsive">
+                    <table class="custom-table">
+                        <thead>
+                            <tr>
+                                <th>Level</th>
+                                <th>Degree / Course</th>
+                                <th>Institution & District</th>
+                                <th>Academic Year</th>
+                                <th>Grade / Percentage</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for edu in education_list %}
+                            <tr>
+                                <td>
+                                    <span style="background: rgba(0, 240, 255, 0.12); color: var(--admin-neon-blue); border: 1px solid rgba(0, 240, 255, 0.3); padding: 3px 10px; border-radius: 12px; font-size: 0.75rem; text-transform: uppercase; font-weight: 700;">
+                                        {{ edu.level or 'College' }}
+                                    </span>
+                                </td>
+                                <td><strong>{{ edu.degree }}</strong></td>
+                                <td>
+                                    <div>{{ edu.institution }}</div>
+                                    {% if edu.district %}<small style="color: var(--admin-text-sub);">District: {{ edu.district }}{% if edu.location %} &bull; {{ edu.location }}{% endif %}</small>{% endif %}
+                                </td>
+                                <td style="font-family: var(--font-mono); font-size: 0.85rem; color: var(--admin-neon-purple);">
+                                    {{ edu.academic_year or (edu.start_year ~ ' — ' ~ edu.end_year) }}
+                                </td>
+                                <td>
+                                    <span style="color: #10b981; font-weight: 700;">
+                                        {{ edu.grade_or_gpa or edu.marks_percentage or 'N/A' }}
+                                    </span>
+                                </td>
+                                <td>
+                                    <div style="display: flex; gap: 8px;">
+                                        <button class="btn-glass btn-sm btn-edit-education"
+                                                data-id="{{ edu.id }}"
+                                                data-level="{{ edu.level or 'college' }}"
+                                                data-degree="{{ edu.degree }}"
+                                                data-institution="{{ edu.institution }}"
+                                                data-field="{{ edu.field_of_study or '' }}"
+                                                data-grade="{{ edu.grade_or_gpa or '' }}"
+                                                data-district="{{ edu.district or '' }}"
+                                                data-location="{{ edu.location or '' }}"
+                                                data-marks="{{ edu.marks_percentage or '' }}"
+                                                data-acad-year="{{ edu.academic_year or '' }}"
+                                                data-start="{{ edu.start_year }}"
+                                                data-end="{{ edu.end_year }}"
+                                                data-desc="{{ edu.description or '' }}"
+                                                data-order="{{ edu.display_order }}"
+                                                title="Edit Education">
+                                            <i data-lucide="edit-3" style="width: 14px; height: 14px;"></i>
+                                        </button>
+                                        <form action="{{ url_for('admin_delete_education', edu_id=edu.id) }}" method="POST" onsubmit="return confirm('Delete education: {{ edu.degree }}?');">
+                                            <button type="submit" class="btn-glass btn-sm" style="color: var(--admin-danger);" title="Delete Education">
+                                                <i data-lucide="trash-2" style="width: 14px; height: 14px;"></i>
+                                            </button>
+                                        </form>
+                                    </div>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- ===================================================================
+             TAB 5: INTERNSHIP EXPERIENCE MANAGEMENT (CRUD)
+             =================================================================== -->
+        <div id="tab-internships" class="admin-tab-content" style="display: none;">
+            <div class="admin-card-section">
+                <div class="card-section-header">
+                    <div>
+                        <h2 class="card-section-title">Internship Experience Management</h2>
+                        <span style="font-size: 0.85rem; color: var(--admin-text-sub);">Add and manage industry internships, company logos, certificates, and duration.</span>
+                    </div>
+                    <button class="btn-glow-primary btn-sm" data-bs-toggle="modal" data-bs-target="#addInternshipModal">
+                        <i data-lucide="plus" style="width: 16px; height: 16px;"></i>
+                        <span>Add Internship</span>
+                    </button>
+                </div>
+
+                <div class="table-responsive">
+                    <table class="custom-table">
+                        <thead>
+                            <tr>
+                                <th>Company</th>
+                                <th>Role</th>
+                                <th>Duration / Dates</th>
+                                <th>Technologies</th>
+                                <th>Certificate</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for intern in internships_list %}
+                            <tr>
+                                <td>
+                                    <div style="display: flex; align-items: center; gap: 10px;">
+                                        {% if intern.company_logo %}
+                                            <img src="{{ intern.company_logo }}" alt="{{ intern.company_name }}" style="width: 34px; height: 34px; border-radius: 8px; object-fit: cover;">
+                                        {% else %}
+                                            <div style="width: 34px; height: 34px; border-radius: 8px; background: rgba(0, 240, 255, 0.1); display: flex; align-items: center; justify-content: center; color: var(--admin-neon-blue);">
+                                                <i data-lucide="building" style="width: 18px; height: 18px;"></i>
+                                            </div>
+                                        {% endif %}
+                                        <strong>{{ intern.company_name }}</strong>
+                                    </div>
+                                </td>
+                                <td><span style="color: #fff; font-weight: 600;">{{ intern.role }}</span></td>
+                                <td>
+                                    <span style="background: rgba(16, 185, 129, 0.15); color: #34d399; padding: 2px 8px; border-radius: 6px; font-size: 0.8rem; font-weight: 600;">{{ intern.duration or 'N/A' }}</span>
+                                    {% if intern.start_date %}<div style="font-size: 0.78rem; color: var(--admin-text-sub); margin-top: 3px;">{{ intern.start_date }} — {{ intern.end_date or 'Present' }}</div>{% endif %}
+                                </td>
+                                <td>
+                                    <small style="color: var(--admin-text-sub);">{{ intern.technologies or '—' }}</small>
+                                </td>
+                                <td>
+                                    {% if intern.certificate_url %}
+                                        <a href="{{ intern.certificate_url }}" target="_blank" class="btn-glass btn-sm" style="color: var(--admin-neon-blue);" title="Preview Certificate">
+                                            <i data-lucide="award" style="width: 14px; height: 14px;"></i>
+                                            <span>View</span>
+                                        </a>
+                                    {% else %}
+                                        <span style="color: var(--admin-text-sub); font-size: 0.8rem;">None</span>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    <div style="display: flex; gap: 8px;">
+                                        <button class="btn-glass btn-sm btn-edit-internship"
+                                                data-id="{{ intern.id }}"
+                                                data-company="{{ intern.company_name }}"
+                                                data-role="{{ intern.role }}"
+                                                data-duration="{{ intern.duration or '' }}"
+                                                data-start="{{ intern.start_date or '' }}"
+                                                data-end="{{ intern.end_date or '' }}"
+                                                data-desc="{{ intern.description or '' }}"
+                                                data-tech="{{ intern.technologies or '' }}"
+                                                data-logo="{{ intern.company_logo or '' }}"
+                                                data-cert="{{ intern.certificate_url or '' }}"
+                                                data-order="{{ intern.display_order }}"
+                                                title="Edit Internship">
+                                            <i data-lucide="edit-3" style="width: 14px; height: 14px;"></i>
+                                        </button>
+                                        <form action="{{ url_for('admin_delete_internship', intern_id=intern.id) }}" method="POST" onsubmit="return confirm('Delete internship at {{ intern.company_name }}?');">
+                                            <button type="submit" class="btn-glass btn-sm" style="color: var(--admin-danger);" title="Delete Internship">
+                                                <i data-lucide="trash-2" style="width: 14px; height: 14px;"></i>
+                                            </button>
+                                        </form>
+                                    </div>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- ===================================================================
+             TAB 6: CERTIFICATE MANAGEMENT (Upload, Preview & Delete)
+             =================================================================== -->
+        <div id="tab-certificates" class="admin-tab-content" style="display: none;">
+            <div class="admin-card-section">
+                <div class="card-section-header">
+                    <div>
+                        <h2 class="card-section-title">Certificate Upload & Gallery Management</h2>
+                        <span style="font-size: 0.85rem; color: var(--admin-text-sub);">Upload certificates in PDF or image formats (PNG, JPG, WEBP). Preview and manage credentials.</span>
+                    </div>
+                    <button class="btn-glow-primary btn-sm" data-bs-toggle="modal" data-bs-target="#addCertificateModal">
+                        <i data-lucide="upload-cloud" style="width: 16px; height: 16px;"></i>
+                        <span>Upload Certificate</span>
+                    </button>
+                </div>
+
+                <div class="table-responsive">
+                    <table class="custom-table">
+                        <thead>
+                            <tr>
+                                <th>Certificate Title</th>
+                                <th>Organization</th>
+                                <th>Issue Date</th>
+                                <th>Format</th>
+                                <th>Preview</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for cert in certificates_list %}
+                            <tr>
+                                <td>
+                                    <strong>{{ cert.title }}</strong>
+                                    {% if cert.credential_id %}
+                                    <div style="font-family: var(--font-mono); font-size: 0.78rem; color: var(--admin-neon-blue);">ID: {{ cert.credential_id }}</div>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    <span style="background: rgba(245, 158, 11, 0.15); color: #fbbf24; border: 1px solid rgba(245, 158, 11, 0.3); padding: 3px 10px; border-radius: 12px; font-size: 0.78rem;">
+                                        {{ cert.issuing_organization }}
+                                    </span>
+                                </td>
+                                <td style="font-family: var(--font-mono); font-size: 0.82rem; color: var(--admin-text-sub);">{{ cert.issue_date or '—' }}</td>
+                                <td>
+                                    <span style="text-transform: uppercase; font-size: 0.75rem; font-weight: 700; color: {{ '#ef4444' if cert.file_type == 'pdf' or cert.file_url.endswith('.pdf') else '#38bdf8' }};">
+                                        {{ 'PDF' if cert.file_type == 'pdf' or cert.file_url.endswith('.pdf') else 'IMAGE' }}
+                                    </span>
+                                </td>
+                                <td>
+                                    <a href="{{ cert.file_url }}" target="_blank" class="btn-glass btn-sm" title="Preview Certificate Document">
+                                        <i data-lucide="eye" style="width: 14px; height: 14px;"></i>
+                                        <span>Preview</span>
+                                    </a>
+                                </td>
+                                <td>
+                                    <div style="display: flex; gap: 8px;">
+                                        <button class="btn-glass btn-sm btn-edit-cert"
+                                                data-id="{{ cert.id }}"
+                                                data-title="{{ cert.title }}"
+                                                data-org="{{ cert.issuing_organization }}"
+                                                data-date="{{ cert.issue_date or '' }}"
+                                                data-desc="{{ cert.description or '' }}"
+                                                data-credential="{{ cert.credential_id or '' }}"
+                                                data-url="{{ cert.credential_url or '' }}"
+                                                data-file="{{ cert.file_url }}"
+                                                data-order="{{ cert.display_order }}"
+                                                title="Edit Certificate">
+                                            <i data-lucide="edit-3" style="width: 14px; height: 14px;"></i>
+                                        </button>
+                                        <form action="{{ url_for('admin_delete_certificate', cert_id=cert.id) }}" method="POST" onsubmit="return confirm('Delete certificate: {{ cert.title }}?');">
+                                            <button type="submit" class="btn-glass btn-sm" style="color: var(--admin-danger);" title="Delete Certificate">
+                                                <i data-lucide="trash-2" style="width: 14px; height: 14px;"></i>
+                                            </button>
+                                        </form>
+                                    </div>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- ===================================================================
+             TAB 7: SEMESTER RESULTS (Semester 3 to Semester 8)
+             =================================================================== -->
+        <div id="tab-semester-results" class="admin-tab-content" style="display: none;">
+            <div class="admin-card-section">
+                <div class="card-section-header">
+                    <div>
+                        <h2 class="card-section-title">Semester Results Management (Semesters 3 to 8)</h2>
+                        <span style="font-size: 0.85rem; color: var(--admin-text-sub);">Upload semester mark sheets (PDF / Image), set academic year, result, CGPA, and GPA.</span>
+                    </div>
+                    <button class="btn-glow-primary btn-sm" data-bs-toggle="modal" data-bs-target="#addSemesterModal">
+                        <i data-lucide="plus" style="width: 16px; height: 16px;"></i>
+                        <span>Add Semester Result</span>
+                    </button>
+                </div>
+
+                <div class="table-responsive">
+                    <table class="custom-table">
+                        <thead>
+                            <tr>
+                                <th>Semester</th>
+                                <th>Academic Year</th>
+                                <th>CGPA</th>
+                                <th>SGPA</th>
+                                <th>Status</th>
+                                <th>Mark Sheet</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for sem in semester_results_list %}
+                            <tr>
+                                <td>
+                                    <span style="font-weight: 700; color: #fff; font-size: 0.95rem;">Semester {{ sem.semester_number }}</span>
+                                    {% if sem.semester_name %}<div style="font-size: 0.78rem; color: var(--admin-text-sub);">{{ sem.semester_name }}</div>{% endif %}
+                                </td>
+                                <td style="font-family: var(--font-mono); font-size: 0.85rem; color: var(--admin-neon-purple);">{{ sem.academic_year or '—' }}</td>
+                                <td><span style="font-family: var(--font-mono); font-size: 1.05rem; font-weight: 800; color: var(--admin-neon-blue);">{{ sem.cgpa or '—' }}</span></td>
+                                <td><span style="font-family: var(--font-mono); font-size: 0.95rem; font-weight: 700; color: #a78bfa;">{{ sem.gpa or '—' }}</span></td>
+                                <td>
+                                    <span style="background: rgba(16, 185, 129, 0.15); color: #34d399; border: 1px solid rgba(16, 185, 129, 0.3); padding: 3px 10px; border-radius: 12px; font-size: 0.78rem; font-weight: 700;">
+                                        {{ sem.result_status or 'PASS' }}
+                                    </span>
+                                </td>
+                                <td>
+                                    {% if sem.marksheet_file %}
+                                        <a href="{{ sem.marksheet_file }}" target="_blank" class="btn-glass btn-sm" style="color: var(--admin-neon-blue);" title="View Mark Sheet Document">
+                                            <i data-lucide="file-check" style="width: 14px; height: 14px;"></i>
+                                            <span>Mark Sheet</span>
+                                        </a>
+                                    {% else %}
+                                        <span style="color: var(--admin-text-sub); font-size: 0.8rem;">No file</span>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    <div style="display: flex; gap: 8px;">
+                                        <button class="btn-glass btn-sm btn-edit-sem"
+                                                data-id="{{ sem.id }}"
+                                                data-sem="{{ sem.semester_number }}"
+                                                data-name="{{ sem.semester_name or '' }}"
+                                                data-year="{{ sem.academic_year or '' }}"
+                                                data-cgpa="{{ sem.cgpa or '' }}"
+                                                data-gpa="{{ sem.gpa or '' }}"
+                                                data-status="{{ sem.result_status or 'PASS' }}"
+                                                data-credits="{{ sem.total_credits or '' }}"
+                                                data-details="{{ sem.marks_details or '' }}"
+                                                data-file="{{ sem.marksheet_file or '' }}"
+                                                title="Edit Result">
+                                            <i data-lucide="edit-3" style="width: 14px; height: 14px;"></i>
+                                        </button>
+                                        <form action="{{ url_for('admin_delete_semester_result', sem_id=sem.id) }}" method="POST" onsubmit="return confirm('Delete Semester {{ sem.semester_number }} result?');">
+                                            <button type="submit" class="btn-glass btn-sm" style="color: var(--admin-danger);" title="Delete Result">
+                                                <i data-lucide="trash-2" style="width: 14px; height: 14px;"></i>
+                                            </button>
+                                        </form>
+                                    </div>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- ===================================================================
+             TAB 8: RESUME UPLOAD & MANAGEMENT (Requirement 9)
+             =================================================================== -->
+        <div id="tab-resume" class="admin-tab-content" style="display: none;">
+            <div class="admin-card-section" style="margin-bottom: 2rem;">
+                <div class="card-section-header">
+                    <div>
+                        <h2 class="card-section-title">Resume Upload & Management</h2>
+                        <span style="font-size: 0.85rem; color: var(--admin-text-sub);">Upload, replace, and activate your official PDF resume. Changes update the home page instantly.</span>
+                    </div>
+                </div>
+
+                <!-- Active Resume Status Card -->
+                <div style="background: rgba(0, 240, 255, 0.05); border: 1px solid var(--admin-border-glow); border-radius: 12px; padding: 1.5rem; margin-bottom: 2rem; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 1rem;">
+                    <div>
+                        <span style="display: inline-flex; align-items: center; gap: 6px; font-size: 0.8rem; font-weight: 700; color: #34d399; background: rgba(16, 185, 129, 0.15); border: 1px solid rgba(16, 185, 129, 0.3); padding: 3px 10px; border-radius: 999px; margin-bottom: 0.5rem;">
+                            <span style="width: 6px; height: 6px; border-radius: 50%; background: #34d399;"></span>
+                            ACTIVE RESUME ON HOMEPAGE
+                        </span>
+                        <h3 style="font-size: 1.3rem; color: #fff; margin-bottom: 0.2rem;">
+                            {{ active_resume.title if active_resume else 'Janarthanan_Resume.pdf' }}
+                        </h3>
+                        <div style="font-size: 0.85rem; color: var(--admin-text-sub); font-family: var(--font-mono);">
+                            Uploaded: {{ active_resume.upload_date.strftime('%d %B %Y at %I:%M %p') if active_resume and active_resume.upload_date else 'System Default' }}
+                            {% if active_resume and active_resume.file_size %} &bull; Size: {{ active_resume.file_size }}{% endif %}
+                        </div>
+                    </div>
+
+                    <div style="display: flex; gap: 10px;">
+                        {% if active_resume and active_resume.file_url %}
+                        <a href="{{ active_resume.file_url }}" target="_blank" class="btn-glass btn-sm" title="Preview Resume in Browser">
+                            <i data-lucide="eye" style="width: 15px; height: 15px;"></i>
+                            <span>Preview</span>
+                        </a>
+                        <a href="{{ active_resume.file_url }}" class="btn-glow-primary btn-sm" download target="_blank" title="Download Resume">
+                            <i data-lucide="download" style="width: 15px; height: 15px;"></i>
+                            <span>Download Active</span>
+                        </a>
+                        {% endif %}
+                    </div>
+                </div>
+
+                <!-- Upload New Resume Form -->
+                <div style="background: rgba(255, 255, 255, 0.02); border: 1px solid var(--admin-border); border-radius: 12px; padding: 1.8rem;">
+                    <h3 style="font-size: 1.15rem; font-weight: 700; color: #fff; margin-bottom: 1.2rem; display: flex; align-items: center; gap: 8px;">
+                        <i data-lucide="upload" style="color: var(--admin-neon-blue); width: 20px; height: 20px;"></i>
+                        <span>Upload & Replace Active Resume (PDF Format)</span>
+                    </h3>
+
+                    <form action="{{ url_for('admin_upload_resume') }}" method="POST" enctype="multipart/form-data">
+                        <div class="row g-3">
+                            <div class="col-md-6 form-group">
+                                <label class="form-label">Resume Title / Version *</label>
+                                <input type="text" name="title" class="form-control-custom" placeholder="Raja_Janarthanan_CSE_Resume_2026.pdf" required>
+                            </div>
+                            <div class="col-md-6 form-group">
+                                <label class="form-label">Choose PDF File *</label>
+                                <input type="file" name="resume_file" class="form-control-custom" accept=".pdf" required>
+                            </div>
+                            <div class="col-12 form-group">
+                                <label class="form-label">Version Notes / Remarks (Optional)</label>
+                                <input type="text" name="notes" class="form-control-custom" placeholder="Tailored for Full Stack Web & AI Software Engineering roles">
+                            </div>
+                        </div>
+
+                        <div style="margin-top: 1.5rem;">
+                            <button type="submit" class="btn-glow-primary" style="padding: 0.85rem 1.8rem;">
+                                <i data-lucide="upload-cloud" style="width: 18px; height: 18px;"></i>
+                                <span>Upload & Set as Active Resume</span>
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Resumes History Table -->
+            <div class="admin-card-section">
+                <h3 style="font-size: 1.1rem; font-weight: 700; color: #fff; margin-bottom: 1.2rem;">Resume Version History</h3>
+                <div class="table-responsive">
+                    <table class="custom-table">
+                        <thead>
+                            <tr>
+                                <th>Resume Title</th>
+                                <th>Upload Date</th>
+                                <th>File Size</th>
+                                <th>Status</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for r in resumes_list %}
+                            <tr>
+                                <td><strong>{{ r.title }}</strong></td>
+                                <td style="font-family: var(--font-mono); font-size: 0.82rem; color: var(--admin-text-sub);">
+                                    {{ r.upload_date.strftime('%Y-%m-%d %H:%M') if r.upload_date else '—' }}
+                                </td>
+                                <td style="font-family: var(--font-mono); font-size: 0.85rem;">{{ r.file_size or '—' }}</td>
+                                <td>
+                                    {% if r.is_active %}
+                                        <span style="background: rgba(16, 185, 129, 0.15); color: #34d399; border: 1px solid rgba(16, 185, 129, 0.3); padding: 3px 10px; border-radius: 12px; font-size: 0.75rem; font-weight: 700;">
+                                            Active
+                                        </span>
+                                    {% else %}
+                                        <span style="background: rgba(255, 255, 255, 0.05); color: var(--admin-text-sub); padding: 3px 10px; border-radius: 12px; font-size: 0.75rem;">
+                                            Archived
+                                        </span>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    <div style="display: flex; gap: 8px;">
+                                        <a href="{{ r.file_url }}" target="_blank" class="btn-glass btn-sm" title="Preview Resume">
+                                            <i data-lucide="eye" style="width: 14px; height: 14px;"></i>
+                                        </a>
+                                        {% if not r.is_active %}
+                                        <form action="{{ url_for('admin_activate_resume', resume_id=r.id) }}" method="POST">
+                                            <button type="submit" class="btn-glass btn-sm" style="color: var(--admin-neon-blue);" title="Make this resume active on homepage">
+                                                <i data-lucide="check-circle" style="width: 14px; height: 14px;"></i>
+                                                <span>Activate</span>
+                                            </button>
+                                        </form>
+                                        <form action="{{ url_for('admin_delete_resume', resume_id=r.id) }}" method="POST" onsubmit="return confirm('Delete resume version {{ r.title }}?');">
+                                            <button type="submit" class="btn-glass btn-sm" style="color: var(--admin-danger);" title="Delete Resume">
+                                                <i data-lucide="trash-2" style="width: 14px; height: 14px;"></i>
+                                            </button>
+                                        </form>
+                                        {% endif %}
+                                    </div>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- ===================================================================
+             TAB 5: INBOX MANAGEMENT
+             =================================================================== -->
+        <div id="tab-messages" class="admin-tab-content" style="display: none;">
+            <div class="admin-card-section">
+                <div class="card-section-header">
+                    <div>
+                        <h2 class="card-section-title">Inquiries & Contact Messages</h2>
+                        <span style="font-size: 0.85rem; color: var(--admin-text-sub);">All incoming portfolio messages stored in MySQL.</span>
+                    </div>
+                    <span style="font-size: 0.9rem; color: var(--admin-text-sub);">Total: {{ total_messages }}</span>
+                </div>
+
+                {% if messages_list and messages_list|length > 0 %}
+                <div class="table-responsive">
+                    <table class="custom-table">
+                        <thead>
+                            <tr>
+                                <th>Status</th>
+                                <th>Sender</th>
+                                <th>Email</th>
+                                <th>Subject</th>
+                                <th>Received</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for msg in messages_list %}
+                            <tr>
+                                <td>
+                                    <span class="{{ 'badge-unread' if not msg.is_read else 'badge-read' }}">
+                                        {{ 'Unread' if not msg.is_read else 'Read' }}
+                                    </span>
+                                </td>
+                                <td><strong>{{ msg.name }}</strong></td>
+                                <td><a href="mailto:{{ msg.email }}" style="color: var(--admin-neon-blue);">{{ msg.email }}</a></td>
+                                <td>{{ msg.subject }}</td>
+                                <td style="font-family: var(--font-mono); font-size: 0.82rem; color: var(--admin-text-sub);">
+                                    {{ msg.created_at.strftime('%Y-%m-%d %H:%M') if msg.created_at else '' }}
+                                </td>
+                                <td>
+                                    <div style="display: flex; gap: 6px;">
+                                        <button class="btn-glass btn-sm btn-view-message"
+                                                data-sender="{{ msg.name }}"
+                                                data-email="{{ msg.email }}"
+                                                data-subject="{{ msg.subject }}"
+                                                data-message="{{ msg.message }}"
+                                                data-date="{{ msg.created_at.strftime('%Y-%m-%d %H:%M:%S') if msg.created_at else '' }}"
+                                                data-ip="{{ msg.ip_address or 'Unknown' }}"
+                                                title="Read Message">
+                                            <i data-lucide="eye" style="width: 14px; height: 14px;"></i>
+                                        </button>
+                                        <form action="{{ url_for('admin_toggle_message_read', message_id=msg.id) }}" method="POST">
+                                            <button type="submit" class="btn-glass btn-sm" title="{{ 'Mark as Unread' if msg.is_read else 'Mark as Read' }}">
+                                                <i data-lucide="{{ 'mail-open' if msg.is_read else 'check' }}" style="width: 14px; height: 14px;"></i>
+                                            </button>
+                                        </form>
+                                        <form action="{{ url_for('admin_delete_message', message_id=msg.id) }}" method="POST" onsubmit="return confirm('Delete message from {{ msg.name }}?');">
+                                            <button type="submit" class="btn-glass btn-sm" style="color: var(--admin-danger);" title="Delete Message">
+                                                <i data-lucide="trash-2" style="width: 14px; height: 14px;"></i>
+                                            </button>
+                                        </form>
+                                    </div>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% else %}
+                <p style="color: var(--admin-text-sub); text-align: center; padding: 3rem 0;">
+                    No messages in inbox.
+                </p>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- ===================================================================
+             TAB 6: ACCOUNT SETTINGS
+             =================================================================== -->
+        <div id="tab-settings" class="admin-tab-content" style="display: none;">
+            <div class="settings-form-wrapper">
+                <div class="settings-card">
+                    <div style="margin-bottom: 2rem;">
+                        <h2 style="font-family: 'Space Grotesk', sans-serif; font-size: 1.6rem; font-weight: 700; margin-bottom: 0.4rem;">
+                            Admin Account Settings
+                        </h2>
+                        <p style="color: var(--admin-text-sub); font-size: 0.95rem;">
+                            Update your credentials securely. Passwords are cryptographically salted and hashed using PBKDF2 SHA-256 before storage in MySQL.
+                        </p>
+                    </div>
+
+                    <div class="settings-security-badge">
+                        <i data-lucide="shield-alert" style="width: 16px; height: 16px;"></i>
+                        <span>Security Requirement: Current password verification required</span>
+                    </div>
+
+                    <div id="settings-alert-error" class="admin-alert admin-alert-error" style="display: none;"></div>
+
+                    <form id="adminAccountSettingsForm" action="{{ url_for('admin_account_settings') }}" method="POST">
+                        <div class="form-group">
+                            <label for="current_username_display" class="form-label">Current Username</label>
+                            <input type="text" id="current_username_display" class="form-control-custom" value="{{ session.get('admin_username', 'admin') }}" disabled style="opacity: 0.6; cursor: not-allowed;">
+                        </div>
+
+                        <div class="form-group">
+                            <label for="new_username" class="form-label">New Username (Optional)</label>
+                            <input type="text" id="new_username" name="new_username" class="form-control-custom" placeholder="Leave blank to keep current username">
+                        </div>
+
+                        <div class="settings-section-divider"></div>
+
+                        <div class="form-group">
+                            <label for="current_password" class="form-label">Current Password *</label>
+                            <div class="password-input-group">
+                                <input type="password" id="current_password" name="current_password" class="form-control-custom" placeholder="Enter current password to verify" required>
+                                <button type="button" class="password-toggle-btn" data-target="current_password" aria-label="Toggle password visibility">
+                                    <i data-lucide="eye"></i>
+                                </button>
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="new_password" class="form-label">New Password (Optional)</label>
+                            <div class="password-input-group">
+                                <input type="password" id="new_password" name="new_password" class="form-control-custom" placeholder="Minimum 8 characters">
+                                <button type="button" class="password-toggle-btn" data-target="new_password" aria-label="Toggle password visibility">
+                                    <i data-lucide="eye"></i>
+                                </button>
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="confirm_password" class="form-label">Confirm New Password</label>
+                            <div class="password-input-group">
+                                <input type="password" id="confirm_password" name="confirm_password" class="form-control-custom" placeholder="Re-type new password">
+                                <button type="button" class="password-toggle-btn" data-target="confirm_password" aria-label="Toggle password visibility">
+                                    <i data-lucide="eye"></i>
+                                </button>
+                            </div>
+                        </div>
+
+                        <div style="margin-top: 2.2rem;">
+                            <button type="submit" class="btn-glow-primary w-100" style="padding: 1rem;">
+                                <i data-lucide="save" style="width: 18px; height: 18px;"></i>
+                                <span>Save Changes Securely</span>
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- ===================================================================
+         MODALS: PROJECTS (ADD & EDIT)
+         =================================================================== -->
+    <!-- Add Project Modal -->
+    <div class="modal fade" id="addProjectModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered modal-lg">
+            <div class="modal-content custom-modal-content">
+                <div class="modal-header">
+                    <h3 class="modal-title" style="font-size: 1.3rem;">Add New Project</h3>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                </div>
+                <form action="{{ url_for('admin_add_project') }}" method="POST">
+                    <div class="modal-body">
+                        <div class="row g-3">
+                            <div class="col-md-8 form-group">
+                                <label class="form-label">Project Title *</label>
+                                <input type="text" name="title" class="form-control-custom" placeholder="AI-Based Bone Fracture Detection" required>
+                            </div>
+                            <div class="col-md-4 form-group">
+                                <label class="form-label">Display Order</label>
+                                <input type="number" name="display_order" class="form-control-custom" value="1">
+                            </div>
+                            <div class="col-12 form-group">
+                                <label class="form-label">Subtitle</label>
+                                <input type="text" name="subtitle" class="form-control-custom" placeholder="Deep Learning CNN model for radiographic fracture identification">
+                            </div>
+                            <div class="col-12 form-group">
+                                <label class="form-label">Short Description *</label>
+                                <textarea name="description" class="form-control-custom" style="min-height: 80px;" required></textarea>
+                            </div>
+                            <div class="col-12 form-group">
+                                <label class="form-label">Detailed Content & Architecture</label>
+                                <textarea name="detailed_content" class="form-control-custom" style="min-height: 100px;"></textarea>
+                            </div>
+                            <div class="col-12 form-group">
+                                <label class="form-label">Technologies (comma-separated) *</label>
+                                <input type="text" name="technologies" class="form-control-custom" placeholder="Python, Flask, TensorFlow, Docker" required>
+                            </div>
+                            <div class="col-md-6 form-group">
+                                <label class="form-label">GitHub URL</label>
+                                <input type="url" name="github_url" class="form-control-custom" placeholder="https://github.com/janarthanan/...">
+                            </div>
+                            <div class="col-md-6 form-group">
+                                <label class="form-label">Live Demo URL</label>
+                                <input type="url" name="live_demo_url" class="form-control-custom" placeholder="https://demo.onrender.com">
+                            </div>
+                            <div class="col-md-8 form-group">
+                                <label class="form-label">Image URL / Path</label>
+                                <input type="text" name="image_url" class="form-control-custom" placeholder="/static/images/projects/fracture.jpg">
+                            </div>
+                            <div class="col-md-4 form-group d-flex align-items-center" style="padding-top: 1.8rem;">
+                                <label class="d-flex align-items-center gap-2" style="cursor: pointer;">
+                                    <input type="checkbox" name="is_featured" value="1" checked style="width: 18px; height: 18px;">
+                                    <span>Featured on Homepage</span>
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn-glass btn-sm" data-bs-dismiss="modal">Cancel</button>
+                        <button type="submit" class="btn-glow-primary btn-sm">Save Project</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Edit Project Modal -->
+    <div class="modal fade" id="editProjectModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered modal-lg">
+            <div class="modal-content custom-modal-content">
+                <div class="modal-header">
+                    <h3 class="modal-title" style="font-size: 1.3rem;">Edit Project</h3>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                </div>
+                <form id="editProjectForm" method="POST">
+                    <div class="modal-body">
+                        <div class="row g-3">
+                            <div class="col-md-8 form-group">
+                                <label class="form-label">Project Title *</label>
+                                <input type="text" id="edit_proj_title" name="title" class="form-control-custom" required>
+                            </div>
+                            <div class="col-md-4 form-group">
+                                <label class="form-label">Display Order</label>
+                                <input type="number" id="edit_proj_order" name="display_order" class="form-control-custom">
+                            </div>
+                            <div class="col-12 form-group">
+                                <label class="form-label">Subtitle</label>
+                                <input type="text" id="edit_proj_subtitle" name="subtitle" class="form-control-custom">
+                            </div>
+                            <div class="col-12 form-group">
+                                <label class="form-label">Short Description *</label>
+                                <textarea id="edit_proj_desc" name="description" class="form-control-custom" style="min-height: 80px;" required></textarea>
+                            </div>
+                            <div class="col-12 form-group">
+                                <label class="form-label">Detailed Content & Architecture</label>
+                                <textarea id="edit_proj_detailed" name="detailed_content" class="form-control-custom" style="min-height: 100px;"></textarea>
+                            </div>
+                            <div class="col-12 form-group">
+                                <label class="form-label">Technologies *</label>
+                                <input type="text" id="edit_proj_tech" name="technologies" class="form-control-custom" required>
+                            </div>
+                            <div class="col-md-6 form-group">
+                                <label class="form-label">GitHub URL</label>
+                                <input type="url" id="edit_proj_github" name="github_url" class="form-control-custom">
+                            </div>
+                            <div class="col-md-6 form-group">
+                                <label class="form-label">Live Demo URL</label>
+                                <input type="url" id="edit_proj_live" name="live_demo_url" class="form-control-custom">
+                            </div>
+                            <div class="col-md-8 form-group">
+                                <label class="form-label">Image URL / Path</label>
+                                <input type="text" id="edit_proj_image" name="image_url" class="form-control-custom">
+                            </div>
+                            <div class="col-md-4 form-group d-flex align-items-center" style="padding-top: 1.8rem;">
+                                <label class="d-flex align-items-center gap-2" style="cursor: pointer;">
+                                    <input type="checkbox" id="edit_proj_featured" name="is_featured" value="1" style="width: 18px; height: 18px;">
+                                    <span>Featured on Homepage</span>
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn-glass btn-sm" data-bs-dismiss="modal">Cancel</button>
+                        <button type="submit" class="btn-glow-primary btn-sm">Update Project</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===================================================================
+         MODALS: SKILLS (ADD & EDIT)
+         =================================================================== -->
+    <div class="modal fade" id="addSkillModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content custom-modal-content">
+                <div class="modal-header">
+                    <h3 class="modal-title" style="font-size: 1.3rem;">Add Technical Skill</h3>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                </div>
+                <form action="{{ url_for('admin_add_skill') }}" method="POST">
+                    <div class="modal-body">
+                        <div class="form-group">
+                            <label class="form-label">Skill Name *</label>
+                            <input type="text" name="name" class="form-control-custom" placeholder="Python, Docker, MySQL" required>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Category *</label>
+                            <select name="category" class="form-control-custom" required>
+                                <option value="Programming Languages">Programming Languages</option>
+                                <option value="Backend" selected>Backend</option>
+                                <option value="Frontend">Frontend</option>
+                                <option value="Database">Database</option>
+                                <option value="AI/ML">AI / Machine Learning</option>
+                                <option value="Tools">Tools & DevOps</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Proficiency (0 — 100%)</label>
+                            <input type="number" name="proficiency" min="0" max="100" class="form-control-custom" value="85" required>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Lucide Icon Class</label>
+                            <input type="text" name="icon_class" class="form-control-custom" value="code" placeholder="terminal, server, database">
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Icon / Logo Image URL (SVG / Devicon / PNG)</label>
+                            <input type="text" name="image_url" class="form-control-custom" placeholder="https://cdn.jsdelivr.net/.../python-original.svg">
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Official Documentation / Tutorial URL</label>
+                            <input type="url" name="docs_url" class="form-control-custom" placeholder="https://docs.python.org/3/">
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Display Order</label>
+                            <input type="number" name="display_order" class="form-control-custom" value="0">
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn-glass btn-sm" data-bs-dismiss="modal">Cancel</button>
+                        <button type="submit" class="btn-glow-primary btn-sm">Add Skill</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Edit Skill Modal -->
+    <div class="modal fade" id="editSkillModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content custom-modal-content">
+                <div class="modal-header">
+                    <h3 class="modal-title" style="font-size: 1.3rem;">Edit Skill</h3>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                </div>
+                <form id="editSkillForm" method="POST">
+                    <div class="modal-body">
+                        <div class="form-group">
+                            <label class="form-label">Skill Name *</label>
+                            <input type="text" id="edit_skill_name" name="name" class="form-control-custom" required>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Category *</label>
+                            <select id="edit_skill_cat" name="category" class="form-control-custom" required>
+                                <option value="Programming Languages">Programming Languages</option>
+                                <option value="Backend">Backend</option>
+                                <option value="Frontend">Frontend</option>
+                                <option value="Database">Database</option>
+                                <option value="AI/ML">AI / Machine Learning</option>
+                                <option value="Tools">Tools & DevOps</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Proficiency (0 — 100%)</label>
+                            <input type="number" id="edit_skill_prof" name="proficiency" min="0" max="100" class="form-control-custom" required>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Icon Class</label>
+                            <input type="text" id="edit_skill_icon" name="icon_class" class="form-control-custom">
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Icon / Logo Image URL</label>
+                            <input type="text" id="edit_skill_image" name="image_url" class="form-control-custom">
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Official Documentation URL</label>
+                            <input type="url" id="edit_skill_docs" name="docs_url" class="form-control-custom">
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Display Order</label>
+                            <input type="number" id="edit_skill_order" name="display_order" class="form-control-custom">
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn-glass btn-sm" data-bs-dismiss="modal">Cancel</button>
+                        <button type="submit" class="btn-glow-primary btn-sm">Update Skill</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===================================================================
+         MODALS: EDUCATION (ADD & EDIT)
+         =================================================================== -->
+    <div class="modal fade" id="addEducationModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered modal-lg">
+            <div class="modal-content custom-modal-content">
+                <div class="modal-header">
+                    <h3 class="modal-title" style="font-size: 1.3rem;">Add Academic Qualification</h3>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                </div>
+                <form action="{{ url_for('admin_add_education') }}" method="POST">
+                    <div class="modal-body">
+                        <div class="row g-3">
+                            <div class="col-md-6 form-group">
+                                <label class="form-label">Education Level *</label>
+                                <select name="level" class="form-control-custom" required>
+                                    <option value="college">Current College / Engineering</option>
+                                    <option value="diploma">Diploma College</option>
+                                    <option value="school">School / Higher Secondary (HSC / SSLC)</option>
+                                </select>
+                            </div>
+                            <div class="col-md-6 form-group">
+                                <label class="form-label">Degree / Course / Certificate *</label>
+                                <input type="text" name="degree" class="form-control-custom" placeholder="B.E. Computer Science and Engineering" required>
+                            </div>
+                            <div class="col-md-8 form-group">
+                                <label class="form-label">Institution / College / School Name *</label>
+                                <input type="text" name="institution" class="form-control-custom" placeholder="PSNA College of Engineering and Technology (PSNACET)" required>
+                            </div>
+                            <div class="col-md-4 form-group">
+                                <label class="form-label">District</label>
+                                <input type="text" name="district" class="form-control-custom" placeholder="Dindigul">
+                            </div>
+                            <div class="col-md-6 form-group">
+                                <label class="form-label">Location</label>
+                                <input type="text" name="location" class="form-control-custom" placeholder="Dindigul, Tamil Nadu">
+                            </div>
+                            <div class="col-md-6 form-group">
+                                <label class="form-label">Academic Year</label>
+                                <input type="text" name="academic_year" class="form-control-custom" placeholder="2022 - 2026">
+                            </div>
+                            <div class="col-md-6 form-group">
+                                <label class="form-label">Field of Study / Department</label>
+                                <input type="text" name="field_of_study" class="form-control-custom" value="Computer Science & Engineering">
+                            </div>
+                            <div class="col-md-6 form-group">
+                                <label class="form-label">Grade / CGPA / Percentage</label>
+                                <input type="text" name="grade_or_gpa" class="form-control-custom" placeholder="8.65 CGPA / 92.4%">
+                            </div>
+                            <div class="col-md-6 form-group">
+                                <label class="form-label">Start Year *</label>
+                                <input type="text" name="start_year" class="form-control-custom" placeholder="2022" required>
+                            </div>
+                            <div class="col-md-6 form-group">
+                                <label class="form-label">End Year *</label>
+                                <input type="text" name="end_year" class="form-control-custom" placeholder="2026" required>
+                            </div>
+                            <div class="col-12 form-group">
+                                <label class="form-label">Description / Specialization</label>
+                                <textarea name="description" class="form-control-custom" style="min-height: 70px;"></textarea>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn-glass btn-sm" data-bs-dismiss="modal">Cancel</button>
+                        <button type="submit" class="btn-glow-primary btn-sm">Save Qualification</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Edit Education Modal -->
+    <div class="modal fade" id="editEducationModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered modal-lg">
+            <div class="modal-content custom-modal-content">
+                <div class="modal-header">
+                    <h3 class="modal-title" style="font-size: 1.3rem;">Edit Academic Qualification</h3>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                </div>
+                <form id="editEducationForm" method="POST">
+                    <div class="modal-body">
+                        <div class="row g-3">
+                            <div class="col-md-6 form-group">
+                                <label class="form-label">Education Level *</label>
+                                <select id="edit_edu_level" name="level" class="form-control-custom" required>
+                                    <option value="college">Current College / Engineering</option>
+                                    <option value="diploma">Diploma College</option>
+                                    <option value="school">School / Higher Secondary (HSC / SSLC)</option>
+                                </select>
+                            </div>
+                            <div class="col-md-6 form-group">
+                                <label class="form-label">Degree / Qualification *</label>
+                                <input type="text" id="edit_edu_degree" name="degree" class="form-control-custom" required>
+                            </div>
+                            <div class="col-md-8 form-group">
+                                <label class="form-label">Institution / School Name *</label>
+                                <input type="text" id="edit_edu_inst" name="institution" class="form-control-custom" required>
+                            </div>
+                            <div class="col-md-4 form-group">
+                                <label class="form-label">District</label>
+                                <input type="text" id="edit_edu_district" name="district" class="form-control-custom">
+                            </div>
+                            <div class="col-md-6 form-group">
+                                <label class="form-label">Location</label>
+                                <input type="text" id="edit_edu_location" name="location" class="form-control-custom">
+                            </div>
+                            <div class="col-md-6 form-group">
+                                <label class="form-label">Academic Year</label>
+                                <input type="text" id="edit_edu_acad_year" name="academic_year" class="form-control-custom">
+                            </div>
+                            <div class="col-md-6 form-group">
+                                <label class="form-label">Field of Study</label>
+                                <input type="text" id="edit_edu_field" name="field_of_study" class="form-control-custom">
+                            </div>
+                            <div class="col-md-6 form-group">
+                                <label class="form-label">Grade / CGPA / Percentage</label>
+                                <input type="text" id="edit_edu_grade" name="grade_or_gpa" class="form-control-custom">
+                            </div>
+                            <div class="col-md-6 form-group">
+                                <label class="form-label">Start Year *</label>
+                                <input type="text" id="edit_edu_start" name="start_year" class="form-control-custom" required>
+                            </div>
+                            <div class="col-md-6 form-group">
+                                <label class="form-label">End Year *</label>
+                                <input type="text" id="edit_edu_end" name="end_year" class="form-control-custom" required>
+                            </div>
+                            <div class="col-12 form-group">
+                                <label class="form-label">Description</label>
+                                <textarea id="edit_edu_desc" name="description" class="form-control-custom" style="min-height: 70px;"></textarea>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn-glass btn-sm" data-bs-dismiss="modal">Cancel</button>
+                        <button type="submit" class="btn-glow-primary btn-sm">Update Qualification</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===================================================================
+         MODALS: INTERNSHIPS (ADD & EDIT)
+         =================================================================== -->
+    <div class="modal fade" id="addInternshipModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered modal-lg">
+            <div class="modal-content custom-modal-content">
+                <div class="modal-header">
+                    <h3 class="modal-title" style="font-size: 1.3rem;">Add Internship Experience</h3>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                </div>
+                <form action="{{ url_for('admin_add_internship') }}" method="POST" enctype="multipart/form-data">
+                    <div class="modal-body">
+                        <div class="row g-3">
+                            <div class="col-md-6 form-group">
+                                <label class="form-label">Company Name *</label>
+                                <input type="text" name="company_name" class="form-control-custom" placeholder="Virtusa Technologies" required>
+                            </div>
+                            <div class="col-md-6 form-group">
+                                <label class="form-label">Internship Role *</label>
+                                <input type="text" name="role" class="form-control-custom" placeholder="Full Stack Developer Intern" required>
+                            </div>
+                            <div class="col-md-4 form-group">
+                                <label class="form-label">Duration</label>
+                                <input type="text" name="duration" class="form-control-custom" placeholder="3 Months">
+                            </div>
+                            <div class="col-md-4 form-group">
+                                <label class="form-label">Start Date</label>
+                                <input type="text" name="start_date" class="form-control-custom" placeholder="June 2025">
+                            </div>
+                            <div class="col-md-4 form-group">
+                                <label class="form-label">End Date</label>
+                                <input type="text" name="end_date" class="form-control-custom" placeholder="August 2025">
+                            </div>
+                            <div class="col-12 form-group">
+                                <label class="form-label">Internship Description / Achievements *</label>
+                                <textarea name="description" class="form-control-custom" style="min-height: 80px;" placeholder="Responsibilities, contributions, and key outcomes..." required></textarea>
+                            </div>
+                            <div class="col-12 form-group">
+                                <label class="form-label">Technologies Used (comma separated)</label>
+                                <input type="text" name="technologies" class="form-control-custom" placeholder="Python, Flask, MySQL, Docker, Git">
+                            </div>
+                            <div class="col-md-6 form-group">
+                                <label class="form-label">Company Logo (Upload File)</label>
+                                <input type="file" name="company_logo" class="form-control-custom" accept="image/*">
+                            </div>
+                            <div class="col-md-6 form-group">
+                                <label class="form-label">Company Logo URL (Optional)</label>
+                                <input type="text" name="company_logo_url" class="form-control-custom" placeholder="https://.../logo.png">
+                            </div>
+                            <div class="col-md-6 form-group">
+                                <label class="form-label">Internship Certificate (Upload PDF or Image)</label>
+                                <input type="file" name="certificate_file" class="form-control-custom" accept=".pdf,image/*">
+                            </div>
+                            <div class="col-md-6 form-group">
+                                <label class="form-label">Certificate URL (Optional)</label>
+                                <input type="text" name="certificate_url_input" class="form-control-custom" placeholder="/static/uploads/cert.pdf">
+                            </div>
+                            <div class="col-md-4 form-group">
+                                <label class="form-label">Display Order</label>
+                                <input type="number" name="display_order" class="form-control-custom" value="1">
+                            </div>
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn-glass btn-sm" data-bs-dismiss="modal">Cancel</button>
+                        <button type="submit" class="btn-glow-primary btn-sm">Save Internship</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Edit Internship Modal -->
+    <div class="modal fade" id="editInternshipModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered modal-lg">
+            <div class="modal-content custom-modal-content">
+                <div class="modal-header">
+                    <h3 class="modal-title" style="font-size: 1.3rem;">Edit Internship Experience</h3>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                </div>
+                <form id="editInternshipForm" method="POST" enctype="multipart/form-data">
+                    <div class="modal-body">
+                        <div class="row g-3">
+                            <div class="col-md-6 form-group">
+                                <label class="form-label">Company Name *</label>
+                                <input type="text" id="edit_intern_company" name="company_name" class="form-control-custom" required>
+                            </div>
+                            <div class="col-md-6 form-group">
+                                <label class="form-label">Internship Role *</label>
+                                <input type="text" id="edit_intern_role" name="role" class="form-control-custom" required>
+                            </div>
+                            <div class="col-md-4 form-group">
+                                <label class="form-label">Duration</label>
+                                <input type="text" id="edit_intern_duration" name="duration" class="form-control-custom">
+                            </div>
+                            <div class="col-md-4 form-group">
+                                <label class="form-label">Start Date</label>
+                                <input type="text" id="edit_intern_start" name="start_date" class="form-control-custom">
+                            </div>
+                            <div class="col-md-4 form-group">
+                                <label class="form-label">End Date</label>
+                                <input type="text" id="edit_intern_end" name="end_date" class="form-control-custom">
+                            </div>
+                            <div class="col-12 form-group">
+                                <label class="form-label">Internship Description *</label>
+                                <textarea id="edit_intern_desc" name="description" class="form-control-custom" style="min-height: 80px;" required></textarea>
+                            </div>
+                            <div class="col-12 form-group">
+                                <label class="form-label">Technologies Used</label>
+                                <input type="text" id="edit_intern_tech" name="technologies" class="form-control-custom">
+                            </div>
+                            <div class="col-md-6 form-group">
+                                <label class="form-label">Replace Logo (File)</label>
+                                <input type="file" name="company_logo" class="form-control-custom" accept="image/*">
+                            </div>
+                            <div class="col-md-6 form-group">
+                                <label class="form-label">Logo URL</label>
+                                <input type="text" id="edit_intern_logo_url" name="company_logo_url" class="form-control-custom">
+                            </div>
+                            <div class="col-md-6 form-group">
+                                <label class="form-label">Replace Certificate (PDF/Image)</label>
+                                <input type="file" name="certificate_file" class="form-control-custom" accept=".pdf,image/*">
+                            </div>
+                            <div class="col-md-6 form-group">
+                                <label class="form-label">Certificate URL</label>
+                                <input type="text" id="edit_intern_cert_url" name="certificate_url_input" class="form-control-custom">
+                            </div>
+                            <div class="col-md-4 form-group">
+                                <label class="form-label">Display Order</label>
+                                <input type="number" id="edit_intern_order" name="display_order" class="form-control-custom">
+                            </div>
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn-glass btn-sm" data-bs-dismiss="modal">Cancel</button>
+                        <button type="submit" class="btn-glow-primary btn-sm">Update Internship</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===================================================================
+         MODALS: CERTIFICATES (ADD & EDIT)
+         =================================================================== -->
+    <div class="modal fade" id="addCertificateModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered modal-lg">
+            <div class="modal-content custom-modal-content">
+                <div class="modal-header">
+                    <h3 class="modal-title" style="font-size: 1.3rem;">Upload & Add Certificate</h3>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                </div>
+                <form action="{{ url_for('admin_add_certificate') }}" method="POST" enctype="multipart/form-data">
+                    <div class="modal-body">
+                        <div class="row g-3">
+                            <div class="col-md-7 form-group">
+                                <label class="form-label">Certificate Title *</label>
+                                <input type="text" name="title" class="form-control-custom" placeholder="Google Cloud Associate Cloud Engineer" required>
+                            </div>
+                            <div class="col-md-5 form-group">
+                                <label class="form-label">Issuing Organization *</label>
+                                <input type="text" name="issuing_organization" class="form-control-custom" placeholder="Google Cloud Platform" required>
+                            </div>
+                            <div class="col-md-6 form-group">
+                                <label class="form-label">Issue Date</label>
+                                <input type="text" name="issue_date" class="form-control-custom" placeholder="October 2025">
+                            </div>
+                            <div class="col-md-6 form-group">
+                                <label class="form-label">Credential ID</label>
+                                <input type="text" name="credential_id" class="form-control-custom" placeholder="GCP-ACE-98241">
+                            </div>
+                            <div class="col-12 form-group">
+                                <label class="form-label">Certificate File (Upload PDF or PNG / JPG / WEBP) *</label>
+                                <input type="file" name="certificate_file" class="form-control-custom" accept=".pdf,image/*">
+                            </div>
+                            <div class="col-12 form-group">
+                                <label class="form-label">Or Certificate Image/Document URL</label>
+                                <input type="text" name="file_url_input" class="form-control-custom" placeholder="https://.../certificate.jpg">
+                            </div>
+                            <div class="col-12 form-group">
+                                <label class="form-label">Online Verification / Credential URL</label>
+                                <input type="url" name="credential_url" class="form-control-custom" placeholder="https://cloud.google.com/certification">
+                            </div>
+                            <div class="col-12 form-group">
+                                <label class="form-label">Description / Core Skills Validated</label>
+                                <textarea name="description" class="form-control-custom" style="min-height: 70px;" placeholder="Demonstrated skills in deploying containerized applications, network security, and telemetry..."></textarea>
+                            </div>
+                            <div class="col-md-4 form-group">
+                                <label class="form-label">Display Order</label>
+                                <input type="number" name="display_order" class="form-control-custom" value="1">
+                            </div>
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn-glass btn-sm" data-bs-dismiss="modal">Cancel</button>
+                        <button type="submit" class="btn-glow-primary btn-sm">Save Certificate</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Edit Certificate Modal -->
+    <div class="modal fade" id="editCertificateModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered modal-lg">
+            <div class="modal-content custom-modal-content">
+                <div class="modal-header">
+                    <h3 class="modal-title" style="font-size: 1.3rem;">Edit Certificate Details</h3>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                </div>
+                <form id="editCertificateForm" method="POST" enctype="multipart/form-data">
+                    <div class="modal-body">
+                        <div class="row g-3">
+                            <div class="col-md-7 form-group">
+                                <label class="form-label">Certificate Title *</label>
+                                <input type="text" id="edit_cert_title" name="title" class="form-control-custom" required>
+                            </div>
+                            <div class="col-md-5 form-group">
+                                <label class="form-label">Issuing Organization *</label>
+                                <input type="text" id="edit_cert_org" name="issuing_organization" class="form-control-custom" required>
+                            </div>
+                            <div class="col-md-6 form-group">
+                                <label class="form-label">Issue Date</label>
+                                <input type="text" id="edit_cert_date" name="issue_date" class="form-control-custom">
+                            </div>
+                            <div class="col-md-6 form-group">
+                                <label class="form-label">Credential ID</label>
+                                <input type="text" id="edit_cert_id" name="credential_id" class="form-control-custom">
+                            </div>
+                            <div class="col-12 form-group">
+                                <label class="form-label">Replace File (PDF or Image)</label>
+                                <input type="file" name="certificate_file" class="form-control-custom" accept=".pdf,image/*">
+                            </div>
+                            <div class="col-12 form-group">
+                                <label class="form-label">File URL</label>
+                                <input type="text" id="edit_cert_file_url" name="file_url_input" class="form-control-custom">
+                            </div>
+                            <div class="col-12 form-group">
+                                <label class="form-label">Verification Link</label>
+                                <input type="url" id="edit_cert_url" name="credential_url" class="form-control-custom">
+                            </div>
+                            <div class="col-12 form-group">
+                                <label class="form-label">Description</label>
+                                <textarea id="edit_cert_desc" name="description" class="form-control-custom" style="min-height: 70px;"></textarea>
+                            </div>
+                            <div class="col-md-4 form-group">
+                                <label class="form-label">Display Order</label>
+                                <input type="number" id="edit_cert_order" name="display_order" class="form-control-custom">
+                            </div>
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn-glass btn-sm" data-bs-dismiss="modal">Cancel</button>
+                        <button type="submit" class="btn-glow-primary btn-sm">Update Certificate</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===================================================================
+         MODALS: SEMESTER RESULTS (ADD & EDIT)
+         =================================================================== -->
+    <div class="modal fade" id="addSemesterModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered modal-lg">
+            <div class="modal-content custom-modal-content">
+                <div class="modal-header">
+                    <h3 class="modal-title" style="font-size: 1.3rem;">Add Semester Result (Sem 3 to 8)</h3>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                </div>
+                <form action="{{ url_for('admin_add_semester_result') }}" method="POST" enctype="multipart/form-data">
+                    <div class="modal-body">
+                        <div class="row g-3">
+                            <div class="col-md-4 form-group">
+                                <label class="form-label">Semester Number *</label>
+                                <select name="semester_number" class="form-control-custom" required>
+                                    <option value="3">Semester 3</option>
+                                    <option value="4">Semester 4</option>
+                                    <option value="5">Semester 5</option>
+                                    <option value="6">Semester 6</option>
+                                    <option value="7">Semester 7</option>
+                                    <option value="8">Semester 8</option>
+                                </select>
+                            </div>
+                            <div class="col-md-8 form-group">
+                                <label class="form-label">Semester Label</label>
+                                <input type="text" name="semester_name" class="form-control-custom" placeholder="Semester 3 (Fall 2023)">
+                            </div>
+                            <div class="col-md-6 form-group">
+                                <label class="form-label">Academic Year</label>
+                                <input type="text" name="academic_year" class="form-control-custom" placeholder="2023 - 2024">
+                            </div>
+                            <div class="col-md-3 form-group">
+                                <label class="form-label">Semester GPA (SGPA)</label>
+                                <input type="text" name="gpa" class="form-control-custom" placeholder="8.80">
+                            </div>
+                            <div class="col-md-3 form-group">
+                                <label class="form-label">Cumulative CGPA</label>
+                                <input type="text" name="cgpa" class="form-control-custom" placeholder="8.65">
+                            </div>
+                            <div class="col-md-6 form-group">
+                                <label class="form-label">Result Status</label>
+                                <input type="text" name="result_status" class="form-control-custom" value="PASS">
+                            </div>
+                            <div class="col-md-6 form-group">
+                                <label class="form-label">Total Credits</label>
+                                <input type="text" name="total_credits" class="form-control-custom" placeholder="24">
+                            </div>
+                            <div class="col-12 form-group">
+                                <label class="form-label">Subject Details & Remarks</label>
+                                <textarea name="marks_details" class="form-control-custom" style="min-height: 70px;" placeholder="Data Structures (O), DBMS (A+), Discrete Maths (A+)..."></textarea>
+                            </div>
+                            <div class="col-12 form-group">
+                                <label class="form-label">Upload Mark Sheet (PDF or Image)</label>
+                                <input type="file" name="marksheet_file" class="form-control-custom" accept=".pdf,image/*">
+                            </div>
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn-glass btn-sm" data-bs-dismiss="modal">Cancel</button>
+                        <button type="submit" class="btn-glow-primary btn-sm">Save Semester Result</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Edit Semester Result Modal -->
+    <div class="modal fade" id="editSemesterModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered modal-lg">
+            <div class="modal-content custom-modal-content">
+                <div class="modal-header">
+                    <h3 class="modal-title" style="font-size: 1.3rem;">Edit Semester Result</h3>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                </div>
+                <form id="editSemesterForm" method="POST" enctype="multipart/form-data">
+                    <div class="modal-body">
+                        <div class="row g-3">
+                            <div class="col-md-4 form-group">
+                                <label class="form-label">Semester Number *</label>
+                                <select id="edit_sem_num" name="semester_number" class="form-control-custom" required>
+                                    <option value="3">Semester 3</option>
+                                    <option value="4">Semester 4</option>
+                                    <option value="5">Semester 5</option>
+                                    <option value="6">Semester 6</option>
+                                    <option value="7">Semester 7</option>
+                                    <option value="8">Semester 8</option>
+                                </select>
+                            </div>
+                            <div class="col-md-8 form-group">
+                                <label class="form-label">Semester Label</label>
+                                <input type="text" id="edit_sem_name" name="semester_name" class="form-control-custom">
+                            </div>
+                            <div class="col-md-6 form-group">
+                                <label class="form-label">Academic Year</label>
+                                <input type="text" id="edit_sem_year" name="academic_year" class="form-control-custom">
+                            </div>
+                            <div class="col-md-3 form-group">
+                                <label class="form-label">SGPA</label>
+                                <input type="text" id="edit_sem_gpa" name="gpa" class="form-control-custom">
+                            </div>
+                            <div class="col-md-3 form-group">
+                                <label class="form-label">CGPA</label>
+                                <input type="text" id="edit_sem_cgpa" name="cgpa" class="form-control-custom">
+                            </div>
+                            <div class="col-md-6 form-group">
+                                <label class="form-label">Result Status</label>
+                                <input type="text" id="edit_sem_status" name="result_status" class="form-control-custom">
+                            </div>
+                            <div class="col-md-6 form-group">
+                                <label class="form-label">Total Credits</label>
+                                <input type="text" id="edit_sem_credits" name="total_credits" class="form-control-custom">
+                            </div>
+                            <div class="col-12 form-group">
+                                <label class="form-label">Subject Details & Remarks</label>
+                                <textarea id="edit_sem_details" name="marks_details" class="form-control-custom" style="min-height: 70px;"></textarea>
+                            </div>
+                            <div class="col-12 form-group">
+                                <label class="form-label">Replace Mark Sheet (PDF or Image)</label>
+                                <input type="file" name="marksheet_file" class="form-control-custom" accept=".pdf,image/*">
+                            </div>
+                            <div class="col-12 form-group">
+                                <label class="form-label">Mark Sheet File URL</label>
+                                <input type="text" id="edit_sem_file_url" name="marksheet_file_url" class="form-control-custom">
+                            </div>
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn-glass btn-sm" data-bs-dismiss="modal">Cancel</button>
+                        <button type="submit" class="btn-glow-primary btn-sm">Update Semester Result</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===================================================================
+         MODAL: VIEW INQUIRY MESSAGE
+         =================================================================== -->
+    <div class="modal fade" id="viewMessageModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content custom-modal-content">
+                <div class="modal-header">
+                    <h3 class="modal-title" style="font-size: 1.3rem;">Contact Inquiry</h3>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <div style="margin-bottom: 1rem;">
+                        <small style="color: var(--admin-text-sub); display: block;">From</small>
+                        <strong id="modalMsgSender" style="font-size: 1.1rem; color: #fff;"></strong>
+                        <div id="modalMsgEmail" style="color: var(--admin-neon-blue); font-size: 0.9rem;"></div>
+                    </div>
+                    <div style="margin-bottom: 1rem;">
+                        <small style="color: var(--admin-text-sub); display: block;">Subject</small>
+                        <div id="modalMsgSubject" style="font-weight: 600; color: #fff;"></div>
+                    </div>
+                    <div style="margin-bottom: 1.2rem;">
+                        <small style="color: var(--admin-text-sub); display: block;">Message Content</small>
+                        <div id="modalMsgBody" style="background: rgba(255, 255, 255, 0.04); border: 1px solid var(--admin-border); padding: 1.2rem; border-radius: 8px; white-space: pre-wrap; font-size: 0.95rem; line-height: 1.6;"></div>
+                    </div>
+                    <div style="display: flex; justify-content: space-between; font-size: 0.8rem; color: var(--admin-text-sub); font-family: var(--font-mono);">
+                        <span id="modalMsgDate"></span>
+                        <span id="modalMsgIp"></span>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <a id="modalMsgReplyBtn" href="#" class="btn-glow-primary btn-sm">
+                        <i data-lucide="mail" style="width: 14px; height: 14px;"></i>
+                        <span>Reply via Email</span>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Bootstrap 5 Bundle & Admin Script -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="{{ url_for('static', filename='js/admin.js') }}"></script>
+</body>
+</html>

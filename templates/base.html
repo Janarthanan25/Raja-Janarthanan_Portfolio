@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta http-equiv="X-UA-Compatible" content="ie=edge">
+    <title>{% block title %}Janarthanan | Full Stack Developer & CSE Student{% endblock %}</title>
+    
+    <!-- SEO & Metadata -->
+    <meta name="description" content="Personal Portfolio of {{ profile.full_name if profile and profile.full_name else 'Janarthanan' }} - {{ profile.headline if profile and profile.headline else 'Computer Science and Engineering Student & Full Stack Developer' }}.">
+    <meta name="author" content="{{ profile.full_name if profile and profile.full_name else 'Janarthanan' }}">
+    <meta name="theme-color" content="#07090e">
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%2300f0ff'><circle cx='12' cy='12' r='10'/></svg>">
+
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;500;600&family=Outfit:wght@300;400;500;600;700&family=Space+Grotesk:wght@500;600;700;800&display=swap" rel="stylesheet">
+
+    <!-- Bootstrap 5.3.3 CSS (Utility & Grid) -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH" crossorigin="anonymous">
+
+    <!-- AOS (Animate On Scroll) CSS -->
+    <link href="https://unpkg.com/aos@2.3.4/dist/aos.css" rel="stylesheet">
+
+    <!-- Custom Dark Cinematic CSS -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+
+    <!-- Lucide Icons Library -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+
+    {% block extra_css %}{% endblock %}
+</head>
+<body>
+
+    <!-- 1. Ambient Background Glowing Orbs -->
+    <div class="glow-orb glow-orb-1"></div>
+    <div class="glow-orb glow-orb-2"></div>
+
+    <!-- 2. Interactive Three.js 3D Background Canvas -->
+    <canvas id="three-canvas"></canvas>
+
+    <!-- 3. Preloader Animation (1-Second Smooth Intro with Animated Loader) -->
+    <div id="preloader">
+        <div class="preloader-content">
+            <div class="preloader-spinner">
+                <div class="preloader-ring"></div>
+                <div class="preloader-ring"></div>
+                <div class="preloader-ring"></div>
+                <div class="preloader-core">
+                    <i data-lucide="terminal" style="width: 28px; height: 28px; color: var(--neon-blue);"></i>
+                </div>
+            </div>
+            <div class="preloader-brand">
+                <span class="gradient-text">{{ profile.full_name if profile and profile.full_name else 'RAJA JANARTHANAN A' }}</span>
+                <span class="preloader-tagline">CSE Student @ PSNACET &bull; Full Stack & AI Developer</span>
+            </div>
+            <div class="preloader-progress-track">
+                <div class="preloader-progress-bar"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 4. Fixed Navigation Bar (BATRON-Inspired Compact Sticky Header) -->
+    <header class="site-header">
+        <div class="nav-container">
+            <a href="{{ url_for('index') }}#home" class="brand-logo">
+                <span>{{ profile.full_name if profile and profile.full_name else 'RAJA JANARTHANAN A' }}</span>
+                <span class="brand-dot"></span>
+            </a>
+
+            <nav class="nav-wrapper">
+                <ul class="nav-menu" id="nav-menu">
+                    <!-- Mobile Drawer Header (shown only in mobile drawer) -->
+                    <li class="drawer-header d-lg-none">
+                        <div class="drawer-brand">
+                            <span class="gradient-text">{{ profile.full_name if profile and profile.full_name else 'RAJA JANARTHANAN A' }}</span>
+                            <span class="brand-dot"></span>
+                        </div>
+                        <button type="button" class="drawer-close-btn" id="drawer-close-btn" aria-label="Close navigation menu">
+                            <i data-lucide="x"></i>
+                        </button>
+                    </li>
+
+                    <li><a href="#home" class="nav-link active"><span class="nav-idx d-lg-none">01</span><span class="nav-label">Home</span></a></li>
+                    <li><a href="#about" class="nav-link"><span class="nav-idx d-lg-none">02</span><span class="nav-label">About</span></a></li>
+                    <li><a href="#skills" class="nav-link"><span class="nav-idx d-lg-none">03</span><span class="nav-label">Skills</span></a></li>
+                    <li><a href="#experience" class="nav-link"><span class="nav-idx d-lg-none">04</span><span class="nav-label">Experience</span></a></li>
+                    <li><a href="#certificates" class="nav-link"><span class="nav-idx d-lg-none">05</span><span class="nav-label">Certificates</span></a></li>
+                    <li><a href="#projects" class="nav-link"><span class="nav-idx d-lg-none">06</span><span class="nav-label">Projects</span></a></li>
+                    <li><a href="#education" class="nav-link"><span class="nav-idx d-lg-none">07</span><span class="nav-label">Education</span></a></li>
+                    <li><a href="#ist-clock" class="nav-link"><span class="nav-idx d-lg-none">08</span><span class="nav-label"><i data-lucide="clock" style="width: 14px; height: 14px; display: inline-block; vertical-align: middle; margin-right: 4px;"></i>IST Clock</span></a></li>
+                    <li><a href="#contact" class="nav-link"><span class="nav-idx d-lg-none">09</span><span class="nav-label">Contact</span></a></li>
+
+                    <!-- Mobile Drawer Quick Actions -->
+                    <li class="drawer-footer d-lg-none">
+                        <a href="/resume/download" class="btn-glow-cyan w-100 mb-2" download target="_blank" title="Download Latest Resume PDF">
+                            <i data-lucide="file-down" style="width: 16px; height: 16px;"></i>
+                            <span>Download Resume</span>
+                        </a>
+                        <a href="#contact" class="btn-glow-primary w-100">
+                            <span>Let's Talk</span>
+                            <i data-lucide="arrow-right" style="width: 16px; height: 16px;"></i>
+                        </a>
+                    </li>
+                </ul>
+            </nav>
+
+            <div class="nav-actions">
+                <a href="/resume/download" class="btn-glass btn-sm d-none d-sm-inline-flex" download target="_blank" title="Download Resume PDF">
+                    <i data-lucide="download" style="width: 15px; height: 15px; color: var(--neon-blue);"></i>
+                    <span>Resume</span>
+                </a>
+
+                <a href="#contact" class="btn-glow-primary btn-sm d-none d-md-inline-flex">
+                    <span>Let's Talk</span>
+                    <i data-lucide="arrow-right" style="width: 16px; height: 16px;"></i>
+                </a>
+
+                {% if session.get('admin_id') %}
+                <a href="{{ url_for('admin_dashboard') }}" class="btn-glass btn-sm" title="Admin Dashboard">
+                    <i data-lucide="shield-check" style="width: 16px; height: 16px; color: var(--neon-blue);"></i>
+                    <span class="d-none d-lg-inline">Admin</span>
+                </a>
+                {% else %}
+                <a href="{{ url_for('admin_login') }}" class="btn-glass btn-sm" title="Admin Login">
+                    <i data-lucide="lock" style="width: 16px; height: 16px;"></i>
+                </a>
+                {% endif %}
+
+                <!-- BATRON-Inspired Animated Hamburger Button -->
+                <button type="button" class="mobile-nav-toggle" id="mobile-nav-toggle" aria-label="Toggle navigation menu" aria-expanded="false" aria-controls="nav-menu">
+                    <span class="hamburger-line line-1"></span>
+                    <span class="hamburger-line line-2"></span>
+                    <span class="hamburger-line line-3"></span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Mobile Drawer Backdrop with Frosted Glass Blur -->
+    <div id="mobile-drawer-backdrop" class="mobile-drawer-backdrop"></div>
+
+    <!-- 5. Flash Notifications -->
+    <div class="container" style="position: relative; z-index: 1050; margin-top: 5rem;">
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, message in messages %}
+                    <div class="alert alert-{{ 'success' if category == 'success' else 'danger' if category == 'error' else category }} alert-dismissible fade show" role="alert" style="background: rgba(14, 20, 36, 0.95); backdrop-filter: blur(12px); border: 1px solid var(--border-glow); color: #fff;">
+                        {{ message }}
+                        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="alert" aria-label="Close"></button>
+                    </div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+    </div>
+
+    <!-- 6. Main Content Area -->
+    <main>
+        {% block content %}{% endblock %}
+    </main>
+
+    <!-- 7. Footer -->
+    <footer class="site-footer">
+        <div class="footer-container">
+            <div class="footer-top">
+                <div>
+                    <a href="#home" class="brand-logo" style="margin-bottom: 0.8rem;">
+                        <span>{{ profile.full_name if profile and profile.full_name else 'JANARTHANAN' }}</span>
+                        <span class="brand-dot"></span>
+                    </a>
+                    <p style="color: var(--text-secondary); max-width: 450px; font-size: 0.95rem;">
+                        {{ profile.bio if profile and profile.bio else 'Computer Science and Engineering Student & Aspiring Full Stack Developer. Dedicated to architecting robust web systems, intelligent AI applications, and smooth user experiences.' }}
+                    </p>
+                </div>
+
+                <div>
+                    <div class="status-indicator">
+                        <span class="status-dot"></span>
+                        <span>Open for Full-Time Roles & Projects</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="footer-bottom">
+                <div>
+                    &copy; 2026 {{ profile.full_name if profile and profile.full_name else 'Janarthanan' }}. All rights reserved. Built with Python Flask & GSAP.
+                </div>
+
+                <ul class="footer-nav">
+                    <li><a href="#home">Home</a></li>
+                    <li><a href="#about">About</a></li>
+                    <li><a href="#skills">Skills</a></li>
+                    <li><a href="#experience">Experience</a></li>
+                    <li><a href="#certificates">Certificates</a></li>
+                    <li><a href="#projects">Projects</a></li>
+                    <li><a href="#education">Education</a></li>
+                    <li><a href="#contact">Contact</a></li>
+                    <li><a href="{{ url_for('admin_login') }}">Admin Portal</a></li>
+                </ul>
+            </div>
+        </div>
+    </footer>
+
+    <!-- 8. Floating Back to Top Button (BATRON-Inspired) -->
+    <button type="button" id="back-to-top" class="back-to-top" title="Scroll to top" aria-label="Scroll to top">
+        <i data-lucide="chevron-up"></i>
+    </button>
+
+    <!-- JS CDN Dependencies -->
+    <!-- Bootstrap 5.3.3 Bundle -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js" integrity="sha384-YvpcrYf0tY3lHB60NNkmXc5s9fDVZLESaAA55NDzOxhy9GkcIdslK1eN7N6jIeHz" crossorigin="anonymous"></script>
+
+    <!-- GSAP & ScrollTrigger -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+
+    <!-- Three.js Library -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+
+    <!-- AOS (Animate on Scroll) -->
+    <script src="https://unpkg.com/aos@2.3.4/dist/aos.js"></script>
+
+    <!-- Custom Scripts -->
+    <script src="{{ url_for('static', filename='js/animations.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+
+    {% block extra_js %}{% endblock %}
+</body>
+</html>
